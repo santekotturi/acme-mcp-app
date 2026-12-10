@@ -1,0 +1,24 @@
+# Cloudflare Workers. `pnpm build` first (the card HTML), then from this folder:
+#   pnpm cf:dev                       local, with .dev.vars for settings
+#   wrangler secret put CARD_SECRET   once per account
+#   pnpm cf:deploy
+name = "acme-mcp"
+main = "src/cloudflare.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+AUTH_MODE = "oidc"
+# PUBLIC_URL = "https://acme-mcp.<your-subdomain>.workers.dev"
+# OIDC_ISSUER = "https://acme.us.auth0.com/"
+
+[[durable_objects.bindings]]
+name = "GRANTS"
+class_name = "Grants"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Grants"]
+
+[observability]
+enabled = true

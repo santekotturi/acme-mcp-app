@@ -1,15 +1,13 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
-import type { IncomingMessage } from 'node:http';
 import type { Principal } from '@acme/core';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import type { Config } from './config.ts';
+import { equalBytes, sha256 } from './crypto.ts';
 
 export type AuthResult =
   | { readonly ok: true; readonly principal: Principal }
   | { readonly ok: false; readonly status: 401 | 403; readonly message: string; readonly wwwAuthenticate?: string };
 
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-const sha = (s: string): Buffer => createHash('sha256').update(s).digest();
 
 export const protectedResourceMetadataUrl = (config: Config): string =>
   `${config.publicUrl ?? `http://127.0.0.1:${config.port}`}/.well-known/oauth-protected-resource`;
@@ -26,7 +24,7 @@ export const protectedResourceMetadataUrl = (config: Config): string =>
 export function createAuthenticator(config: Config) {
   // Only OAuth has metadata to point at; a token client just needs to know a bearer token is wanted.
   const challenge = config.authMode === 'oidc' ? `Bearer resource_metadata="${protectedResourceMetadataUrl(config)}"` : 'Bearer realm="acme"';
-  const tokens = config.apiTokens.map((t) => ({ ...t, hash: sha(t.token) }));
+  const tokens = Promise.all(config.apiTokens.map(async (t) => ({ ...t, hash: await sha256(t.token) })));
 
   let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
   async function keys(): Promise<ReturnType<typeof createRemoteJWKSet>> {
@@ -46,23 +44,27 @@ export function createAuthenticator(config: Config) {
     return [];
   };
 
-  return async function authenticate(req: IncomingMessage): Promise<AuthResult> {
+  /**
+   * `clientAddress` is the socket's remote address, which only a runtime adapter knows (`node.ts`, `bun.ts`, `deno.ts`).
+   * Platforms that don't pass one can never use `none`.
+   */
+  return async function authenticate(req: Request, clientAddress?: string): Promise<AuthResult> {
     if (config.authMode === 'none') {
-      const host = (req.headers.host ?? '').replace(/:\d+$/, '');
-      const local = LOOPBACK.has(req.socket.remoteAddress ?? '') && ['127.0.0.1', 'localhost', '[::1]'].includes(host);
-      if (!local || req.headers['x-forwarded-for']) {
+      const host = (req.headers.get('host') ?? '').replace(/:\d+$/, '');
+      const local = LOOPBACK.has(clientAddress ?? '') && ['127.0.0.1', 'localhost', '[::1]'].includes(host);
+      if (!local || req.headers.has('x-forwarded-for')) {
         return { ok: false, status: 403, message: 'AUTH_MODE=none only answers 127.0.0.1. Use token or oidc behind a tunnel or in the cloud.' };
       }
       return { ok: true, principal: { id: 'dev', email: 'dev@acme.local', roles: config.devRoles } };
     }
 
-    const header = req.headers.authorization ?? '';
+    const header = req.headers.get('authorization') ?? '';
     const bearer = /^Bearer\s+(.+)$/i.exec(header)?.[1]?.trim();
     if (!bearer) return { ok: false, status: 401, message: 'Sign in required.', wwwAuthenticate: challenge };
 
     if (config.authMode === 'token') {
-      const h = sha(bearer);
-      const match = tokens.find((t) => timingSafeEqual(t.hash, h));
+      const h = await sha256(bearer);
+      const match = (await tokens).find((t) => equalBytes(t.hash, h));
       if (!match) return { ok: false, status: 401, message: 'Unknown token.', wwwAuthenticate: `${challenge}, error="invalid_token"` };
       return { ok: true, principal: { id: match.email, email: match.email, roles: match.roles } };
     }

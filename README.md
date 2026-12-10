@@ -82,12 +82,13 @@ Step by step, plus ChatGPT and other hosts: [docs/connect.md](docs/connect.md).
 
 1. **Rename.** Search for `acme` / `Acme` (package names, the server name, `ui://acme/...`, the CLI binary).
 2. **Swap the data.** Implement `Store` (`packages/core/src/store/types.ts`) over your database or API and pass it in
-   `main.ts`, `stdio.ts` and the CLI. Nothing else changes.
+   your runtime entry (`packages/mcp-server/src/node.ts`, `lambda.ts`, …) and the CLI. Nothing else changes.
 3. **Add capabilities.** One file per area in `packages/core/src/capabilities/`, listed in `catalog.ts`. They show up in
    `acme --help` and in `search_capabilities`.
 4. **Add cards** for the questions people ask most: [docs/adding-a-card.md](docs/adding-a-card.md).
 5. **Pick sign-in** (`AUTH_MODE=token` or `oidc`): [docs/auth.md](docs/auth.md).
-6. **Deploy:** [docs/deploy.md](docs/deploy.md). Cloud Run is scripted; any container host works.
+6. **Deploy** anywhere: Docker, Cloud Run, Fly.io, AWS Lambda or ECS, Cloudflare Workers, Rivet, Bun or Deno. See
+   [docs/deploy.md](docs/deploy.md).
 7. **Read [docs/lessons.md](docs/lessons.md)** before you ship: what we learned running this in production.
 
 ## Layout
@@ -97,8 +98,10 @@ packages/
   core/         capabilities, registry, the Store interface and a JSON-file demo store
   cli/          `acme`: commands generated from the registry
   ui/           the card UI (Preact + Vite, one self-contained HTML file) and the view contract (src/view.ts)
-  mcp-server/   Streamable HTTP server, auth, card tools, confirmations; preview/ is a local MCP Apps host
-deploy/         cloudrun.sh
+  mcp-server/   src/app.ts: the server as one fetch(Request) → Response handler (auth, card tools, confirmations)
+                src/node.ts · bun.ts · deno.ts · lambda.ts · cloudflare.ts · stdio.ts: one entry per platform
+                preview/: a local MCP Apps host · scripts/smoke.mjs: test any deployed server
+deploy/         cloudrun.sh, aws/template.yaml (Lambda)      fly.toml · compose.yaml · packages/mcp-server/wrangler.toml
 docs/           architecture, adding a card, auth, deploy, connecting clients, lessons
 ```
 

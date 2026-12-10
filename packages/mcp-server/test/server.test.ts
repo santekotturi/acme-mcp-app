@@ -5,6 +5,7 @@ import { EXTENSION_ID, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps
 import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config.ts';
+import { createGrants, memoryKV } from '../src/grants.ts';
 import { createAcmeServer } from '../src/server.ts';
 
 const NOW = new Date('2026-12-10T17:00:00Z');
@@ -12,7 +13,7 @@ const config = loadConfig({ AUTH_MODE: 'none' });
 
 async function connect(roles: string[], store = createMemoryStore(seedOrders(NOW))) {
   const principal: Principal = { id: 'u1', email: 'ana@acme.example', roles };
-  const server = createAcmeServer({ principal, config, store, now: () => NOW, html: '<html>card</html>' });
+  const server = createAcmeServer({ principal, store, now: () => NOW, grants: createGrants(memoryKV(), config.cardSecret), ui: { html: '<html>card</html>' } });
   const client = new Client({ name: 'test', version: '0' }, { capabilities: { extensions: { [EXTENSION_ID]: { mimeTypes: [RESOURCE_MIME_TYPE] } } } });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(a), client.connect(b)]);

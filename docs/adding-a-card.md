@@ -71,9 +71,9 @@ That line matters more than you'd think. See [lessons.md](lessons.md).
 Copy `order_refund`:
 
 1. A capability with `effect: 'change'` and a `preview`.
-2. When drawing the card, mint a token per row the person may act on (`mintCardToken`). Mint none for someone without the
+2. When drawing the card, mint a token per row the person may act on (`grants.mintCardToken`). Mint none for someone without the
    role, so the button doesn't appear.
-3. An app-only tool (`visibility: ['app']`) that spends the token (`spendCardToken`) and runs the capability with
+3. An app-only tool (`visibility: ['app']`) that spends the token (`grants.spendCardToken`) and runs the capability with
    `{ confirmed: true }`, in one call.
 
 ## 6. Test it

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./json-store": "./src/store/jsonStore.ts",
     "./demo": "./src/demo.ts"
   },
   "scripts": {

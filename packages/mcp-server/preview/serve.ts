@@ -1,20 +1,24 @@
 import { createServer } from 'node:http';
-import { createJsonStore } from '@acme/core';
+import path from 'node:path';
+import { createJsonStore } from '@acme/core/json-store';
+import html from '@acme/ui/app-html';
 import { Client } from '@modelcontextprotocol/client';
 import { EXTENSION_ID, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
 import { createServer as createVite } from 'vite';
 import { loadConfig } from '../src/config.ts';
 import { createAcmeServer } from '../src/server.ts';
-import { appHtml } from '../src/ui.ts';
+import { createGrants, memoryKV } from '../src/grants.ts';
 
 /** `pnpm preview`: the preview host on http://127.0.0.1:4311, backed by the real server and your local data. */
 const config = loadConfig({ ...process.env, AUTH_MODE: 'none' });
-const store = createJsonStore(config.dataFile);
+const root = path.resolve(import.meta.dirname, '..', '..', '..');
+const store = createJsonStore(process.env.ACME_DATA_FILE ? path.resolve(root, process.env.ACME_DATA_FILE) : path.join(root, '.data', 'acme.json'));
+const grants = createGrants(memoryKV(), config.cardSecret);
 const principal = { id: 'dev', email: 'dev@acme.local', roles: config.devRoles };
 
 async function callTool(name: string, args: Record<string, unknown>): Promise<unknown> {
-  const server = createAcmeServer({ principal, config, store });
+  const server = createAcmeServer({ principal, store, grants, ui: { html } });
   const client = new Client({ name: 'preview', version: '0' }, { capabilities: { extensions: { [EXTENSION_ID]: { mimeTypes: [RESOURCE_MIME_TYPE] } } } });
   const [a, b] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(a), client.connect(b)]);
@@ -32,7 +36,7 @@ createServer(async (req, res) => {
   try {
     if (req.url === '/api/app.html') {
       res.writeHead(200, { 'content-type': 'text/html' });
-      return void res.end(await appHtml());
+      return void res.end(html);
     }
     if (req.url === '/api/call' && req.method === 'POST') {
       let body = '';

@@ -4,12 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/node.ts",
+    "start": "tsx src/node.ts",
     "stdio": "tsx src/stdio.ts",
+    "bun": "bun src/bun.ts",
+    "deno": "deno run --allow-net --allow-env --allow-read src/deno.ts",
+    "build:lambda": "esbuild src/lambda.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/lambda/index.mjs --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy",
+    "preview": "tsx preview/serve.ts",
     "check": "tsc --noEmit",
-    "test": "vitest run",
-    "preview": "tsx preview/serve.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@acme/core": "workspace:*",
@@ -26,6 +31,8 @@
     "@types/node": "^22",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12",
-    "vite": "^8.1.6"
+    "vite": "^8.1.6",
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.173.1"
   }
 }
