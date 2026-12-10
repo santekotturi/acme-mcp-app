@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, Sequence, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont as loadInter} from '@remotion/google-fonts/Inter';
 import {loadFont as loadMono} from '@remotion/google-fonts/JetBrainsMono';
+import {Code, Plate, Window, gradText, hue, ink, plateText, plates, shadow, windowFill} from './brand';
 
 const {fontFamily: SANS} = loadInter('normal', {weights: ['400', '500', '600', '700'], subsets: ['latin']});
 const {fontFamily: MONO} = loadMono('normal', {weights: ['400', '500'], subsets: ['latin']});
@@ -9,31 +10,26 @@ const {fontFamily: MONO} = loadMono('normal', {weights: ['400', '500'], subsets:
 // ───────────────────────── tokens ─────────────────────────
 
 const C = {
-  bg: '#08090A',
-  panel: '#101113',
-  panel2: '#15161A',
-  term: '#0C0D0E',
-  line: 'rgba(255,255,255,0.08)',
-  line2: 'rgba(255,255,255,0.14)',
-  text: '#F7F8F8',
-  sub: '#D0D6E0',
-  dim: '#8A8F98',
-  faint: '#5A5F67',
-  accent: '#5E6AD2',
-  accentSoft: '#8C95E8',
-  green: '#4CB782',
-  red: '#EB5757',
-  yellow: '#F2C94C',
-  orange: '#F2994A',
-  blue: '#4EA7FC',
+  bg: ink.stage,
+  panel: ink.panel,
+  panel2: ink.panel2,
+  term: '#0F0C14',
+  line: ink.line,
+  line2: ink.line2,
+  text: ink.text,
+  sub: ink.sub,
+  dim: ink.dim,
+  faint: ink.faint,
+  accent: hue.accent,
+  accentSoft: hue.accentSoft,
+  green: hue.green,
+  red: hue.red,
+  yellow: hue.yellow,
+  orange: hue.orange,
+  blue: hue.blue,
 };
-const GRAD: React.CSSProperties = {
-  background: 'linear-gradient(to right bottom, #F7F8F8 35%, rgba(247,248,248,0.45))',
-  WebkitBackgroundClip: 'text',
-  backgroundClip: 'text',
-  color: 'transparent',
-};
-const RAISE = 'inset 0 1px 0 rgba(255,255,255,0.05), 0 24px 70px rgba(0,0,0,0.55)';
+const GRAD: React.CSSProperties = gradText();
+const RAISE = shadow.raise;
 const CL = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const OUT = Easing.out(Easing.cubic);
 const t = (f: number, a: number, b: number, from = 0, to = 1, easing = OUT) => interpolate(f, [a, b], [from, to], {...CL, easing});
@@ -90,7 +86,7 @@ const Win: React.FC<{x: number; y: number; w: number; h: number; title: string; 
 );
 
 const Logo: React.FC<{size?: number}> = ({size = 120}) => (
-  <div style={{width: size, height: size, borderRadius: size * 0.26, background: 'linear-gradient(180deg, #7480E0, #4B56C0)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 600, fontSize: size * 0.58, letterSpacing: '-0.04em', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.3), 0 ${size * 0.12}px ${size * 0.5}px rgba(94,106,210,0.35)`}}>A</div>
+  <div style={{width: size, height: size, borderRadius: size * 0.26, background: plates.dusk, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 600, fontSize: size * 0.58, letterSpacing: '-0.04em', boxShadow: `inset 0 1px 0 rgba(255,255,255,0.3), 0 ${size * 0.12}px ${size * 0.5}px rgba(155,107,255,0.35)`}}>A</div>
 );
 
 const Cursor: React.FC<{x: number; y: number; pressed?: boolean; opacity?: number}> = ({x, y, pressed, opacity = 1}) => (
@@ -121,13 +117,13 @@ const Rail: React.FC<{era: number; progress: number; opacity: number}> = ({era, 
   return (
     <div style={{position: 'absolute', left: (1920 - W) / 2, top: 44, width: W, height: 60, opacity}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 9, height: 2, background: C.line2, borderRadius: 1}} />
-      <div style={{position: 'absolute', left: 0, width: pos, top: 9, height: 2, background: `linear-gradient(90deg, rgba(94,106,210,0.2), ${C.accent})`, borderRadius: 1}} />
+      <div style={{position: 'absolute', left: 0, width: pos, top: 9, height: 2, background: `linear-gradient(90deg, rgba(155,107,255,0.2), ${C.accent})`, borderRadius: 1}} />
       {ERAS.map((e, i) => {
         const active = i === era;
         const past = i < era;
         return (
           <div key={e.label} style={{position: 'absolute', left: xs[i]! - 80, width: 160, top: 0, textAlign: 'center'}}>
-            <div style={{margin: '0 auto', width: 20, height: 20, borderRadius: 10, background: active ? C.accent : past ? 'rgba(94,106,210,0.5)' : C.panel2, border: `2px solid ${active ? C.accentSoft : C.line2}`, boxShadow: active ? `0 0 18px ${C.accent}` : 'none', boxSizing: 'border-box'}} />
+            <div style={{margin: '0 auto', width: 20, height: 20, borderRadius: 10, background: active ? C.accent : past ? 'rgba(155,107,255,0.5)' : C.panel2, border: `2px solid ${active ? C.accentSoft : C.line2}`, boxShadow: active ? `0 0 18px ${C.accent}` : 'none', boxSizing: 'border-box'}} />
             <div style={{marginTop: 8, fontSize: 16, fontWeight: 600, color: active ? C.text : C.dim}}>{e.label}</div>
             <div style={{fontSize: 13, color: active ? C.dim : C.faint}}>{e.sub}</div>
           </div>
@@ -169,7 +165,7 @@ const KPIS = [['GMV', '$1.2M'], ['AOV', '$84'], ['Orders', '14,212'], ['Returns'
 const COLS = ['ID', 'Placed', 'Customer', 'Channel', 'WH', 'Carrier', 'SKU', 'Qty', 'Total', 'Promo', 'Status', 'Promised', 'Tag'];
 
 const glow = (k: number): React.CSSProperties =>
-  k > 0 ? {outline: `2px solid rgba(140,149,232,${k})`, outlineOffset: 2, borderRadius: 8, boxShadow: `0 0 ${24 * k}px rgba(94,106,210,0.55)`, color: C.text} : {};
+  k > 0 ? {outline: `2px solid rgba(199,168,255,${k})`, outlineOffset: 2, borderRadius: 8, boxShadow: `0 0 ${24 * k}px rgba(155,107,255,0.55)`, color: C.text} : {};
 
 const AdminScene: React.FC = () => {
   const f = useCurrentFrame();
@@ -327,24 +323,26 @@ const CliScene: React.FC = () => {
     {l: '', c: C.dim, at: 0},
     {l: '> Which orders are late this week?', c: C.text, at: 30},
     {l: '● Bash(acme orders late --json)', c: C.green, at: 56},
-    ...WALL.slice(0, shown).map((l) => ({l, c: '#A9B3BF', at: 0})),
+    ...WALL.slice(0, shown).map((l) => ({l, c: '#B9ADC9', at: 0})),
     ...(answer
       ? ['● There are 42 late orders this week, up from 31. Most are from Reno (17),', '  then Dallas (11) and Newark (9). Here is the breakdown by warehouse:', '  | Reno | 17 | 3.1d | $3,412 |', '  | Dallas | 11 | 2.4d | $2,190 |', '  Want me to refund the oldest five?'].map((l) => ({l, c: C.text, at: 210}))
       : []),
   ].filter((x) => f >= x.at);
-  const scroll = Math.max(0, lines.length * LH - 560);
+  const scroll = Math.max(0, lines.length * LH - 540);
   return (
     <AbsoluteFill>
       <Header kicker="2025 – 2026 · early AI" title="So you gave Claude a CLI for everything" />
-      <Win x={100} y={250} w={1180} h={640} title="claude — ~/acme">
-        <div style={{padding: '18px 24px', fontFamily: MONO, fontSize: 17, lineHeight: `${LH}px`, whiteSpace: 'pre', transform: `translateY(${-scroll}px)`}}>
-          {lines.map((x, i) => (
-            <div key={i} style={{color: x.c, height: LH}}>
-              {i === 3 ? <>{'> '}{typed('Which orders are late this week?', f, 30, 1.2)}</> : x.l}
-            </div>
-          ))}
-        </div>
-      </Win>
+      <Plate x={84} y={246} w={1212} h={690} name="ember" pad={32} sweep={t(f, 0, 320)}>
+        <Window title="claude — ~/acme" lights="colour">
+          <div style={{padding: '6px 26px', fontFamily: MONO, fontSize: 17, lineHeight: `${LH}px`, whiteSpace: 'pre', transform: `translateY(${-scroll}px)`}}>
+            {lines.map((x, i) => (
+              <div key={i} style={{color: x.c, height: LH}}>
+                {i === 3 ? <>{'> '}{typed('Which orders are late this week?', f, 30, 1.2)}</> : x.l}
+              </div>
+            ))}
+          </div>
+        </Window>
+      </Plate>
       <Stat x={1350} y={260} label="Tokens Claude read" value={num(t(f, 70, 205, 0, 31400, Easing.linear))} color={C.yellow} />
       <Stat x={1350} y={450} label="Tokens Claude wrote" value={num(t(f, 210, 280, 0, 6800, Easing.linear))} color={C.yellow} />
       <Stat x={1350} y={640} label="You see" value="text" color={C.text} sub="and you scroll" opacity={t(f, 220, 236)} />
@@ -357,7 +355,7 @@ const CliScene: React.FC = () => {
 
 const TITLES = ['late-orders', 'Late Orders v2', 'late orders (Maya)', 'ops board copy', 'LATE-FINAL', 'refunds?', 'Q4 orders', 'warehouse health', 'late orders FINAL', 'reno only', 'orders dash 3', 'exec view', 'late orders v3', 'Tom test', 'shipping mess', 'ops board (new)'];
 const PEOPLE = ['Maya', 'Dev', 'Priya', 'Tom', 'Ana', 'Luis', 'Kim', 'Sam', 'Ravi', 'Jo'];
-const TILE_COLORS = [C.accent, C.blue, C.green, C.yellow, '#B58CFF'];
+const TILE_COLORS = [C.accent, C.blue, C.green, C.yellow, hue.pink];
 
 // every homemade dashboard picked its own chart: no two tiles look alike
 const CHART_KINDS = ['bars', 'line', 'donut', 'hbars', 'area', 'scatter', 'stat', 'table', 'pie', 'heat', 'stacked', 'gauge', 'step', 'spark'] as const;
@@ -469,26 +467,55 @@ const SprawlScene: React.FC = () => {
 
 const COMPONENTS = ['Stat', 'Table', 'Bar chart', 'Timeline', 'Action button', 'Trend'];
 
+const COMPOSE_SRC = `// Built once by your team. Reviewed once.
+export const ordersLate = defineCapability({
+  name: 'orders.late',
+  input: z.object({ warehouse: z.string().optional() }),
+  effect: 'read',
+  handler: (ctx, q) => ctx.store.lateOrders(q),
+});
+
+// Claude composes it from your components, per question.
+compose(ordersLate, [Stat, BarChart, Table, Timeline]);`;
+const COMPOSED = ['Stat', 'Bar chart', 'Table', 'Timeline'];
+
 const ComposeIntro: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const chars = t(f, 26, 150, 0, COMPOSE_SRC.length, Easing.linear);
+  const lastLine = t(f, 156, 172);
   return (
-    <AbsoluteFill style={{alignItems: 'center'}}>
-      <div style={{position: 'absolute', top: 230, width: '100%', textAlign: 'center'}}>
-        <div style={{fontSize: 70, fontWeight: 600, letterSpacing: '-0.045em', ...GRAD, opacity: t(f, 4, 18)}}>Not generated. Composed.</div>
-        <div style={{fontSize: 30, color: C.dim, marginTop: 16, opacity: t(f, 18, 32)}}>Your team builds the components once. Claude puts them together for each question, with live data.</div>
+    <AbsoluteFill>
+      <div style={{position: 'absolute', left: 100, top: 118}}>
+        <div style={{fontSize: 66, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1.1, opacity: t(f, 2, 16), transform: `translateY(${t(f, 2, 16, 14, 0)}px)`}}>
+          <span style={GRAD}>Not generated. </span>
+          <span style={plateText('dusk')}>Composed.</span>
+        </div>
+        <div style={{fontSize: 26, color: C.dim, marginTop: 10, opacity: t(f, 12, 26)}}>Your team builds the components once. Claude puts them together for each question, with live data.</div>
       </div>
-      <div style={{position: 'absolute', top: 520, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 18}}>
-        {COMPONENTS.map((c, i) => {
-          const s = pop(f, 34 + i * 6, fps);
-          return (
-            <div key={c} style={{width: 210, height: 150, background: C.panel, border: `1px solid ${C.line2}`, borderRadius: 12, padding: 18, boxSizing: 'border-box', opacity: s, transform: `translateY(${(1 - s) * 30}px)`, boxShadow: RAISE}}>
-              <div style={{fontSize: 14, color: C.dim}}>component</div>
-              <div style={{fontSize: 22, fontWeight: 600, color: C.text, marginTop: 4}}>{c}</div>
-              <MiniGlyph kind={c} />
-            </div>
-          );
-        })}
+      <Plate x={84} y={300} w={1110} h={640} name="dusk" pad={44} sweep={t(f, 0, 240)} style={{opacity: t(f, 10, 26), transform: `translateY(${t(f, 10, 30, 30, 0)}px)`}}>
+        <Window title="packages/core/src/capabilities/orders.ts">
+          <div style={{padding: '14px 34px'}}>
+            <Code src={COMPOSE_SRC} chars={chars} size={26} font={MONO} highlight={[10]} dimOthers={0.55 * lastLine} />
+          </div>
+        </Window>
+      </Plate>
+      <div style={{position: 'absolute', left: 1250, top: 318, width: 570}}>
+        <div style={{fontSize: 16, fontWeight: 500, color: C.dim, marginBottom: 12, opacity: t(f, 30, 44)}}>ACME component library</div>
+        <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14}}>
+          {COMPONENTS.map((c, i) => {
+            const s = pop(f, 34 + i * 6, fps);
+            const k = COMPOSED.indexOf(c);
+            const lit = k < 0 ? 0 : t(f, 160 + k * 7, 172 + k * 7);
+            return (
+              <div key={c} style={{height: 182, background: lit > 0 ? `${windowFill} padding-box, ${plates.dusk} border-box` : C.panel, border: lit > 0 ? '1.5px solid transparent' : `1.5px solid ${C.line2}`, borderRadius: 14, padding: 18, boxSizing: 'border-box', opacity: s * (1 - 0.45 * t(f, 160, 172) * (k < 0 ? 1 : 0)), transform: `translateY(${(1 - s) * 30}px) scale(${1 + 0.03 * lit})`, boxShadow: lit > 0 ? `0 0 ${40 * lit}px rgba(176,68,200,0.35)` : RAISE}}>
+                <div style={{fontSize: 14, color: lit > 0 ? hue.pink : C.dim}}>{lit > 0 ? 'composed' : 'component'}</div>
+                <div style={{fontSize: 22, fontWeight: 600, color: C.text, marginTop: 4}}>{c}</div>
+                <MiniGlyph kind={c} />
+              </div>
+            );
+          })}
+        </div>
       </div>
     </AbsoluteFill>
   );
@@ -526,7 +553,7 @@ const BLOCKS: Block[] = [
 ];
 const GAP = 16;
 const TOPS = BLOCKS.reduce<number[]>((acc, b, i) => [...acc, i === 0 ? 0 : acc[i - 1]! + BLOCKS[i - 1]!.h + GAP], []);
-const VIEW = 680 - 41 - 40;
+const VIEW = 716 - 56 - 52 - 40; // window body inside the plate, less the top inset
 const SCROLL_TARGETS = BLOCKS.map((b, i) => Math.max(0, TOPS[i]! + b.h - VIEW));
 
 function scrollAt(f: number): number {
@@ -542,7 +569,7 @@ function scrollAt(f: number): number {
 }
 
 const CardShell: React.FC<{title: string; right?: React.ReactNode; h: number; children: React.ReactNode; lit?: number}> = ({title, right, h, children, lit = 0}) => (
-  <div style={{width: CW, height: h, background: C.panel, border: `1px solid ${lit > 0 ? `rgba(140,149,232,${0.25 + 0.5 * lit})` : C.line2}`, borderRadius: 12, overflow: 'hidden', boxShadow: RAISE, position: 'relative'}}>
+  <div style={{width: CW, height: h, background: C.panel, border: `1px solid ${lit > 0 ? `rgba(199,168,255,${0.25 + 0.5 * lit})` : C.line2}`, borderRadius: 12, overflow: 'hidden', boxShadow: RAISE, position: 'relative'}}>
     <div style={{height: 50, display: 'flex', alignItems: 'center', gap: 12, padding: '0 20px', borderBottom: `1px solid ${C.line}`}}>
       <Logo size={24} />
       <div style={{fontSize: 18, fontWeight: 600, color: C.text}}>{title}</div>
@@ -571,7 +598,7 @@ const StatusDot: React.FC<{done?: boolean}> = ({done}) =>
   );
 
 const Row: React.FC<{cells: React.ReactNode[]; widths: number[]; highlight?: number}> = ({cells, widths, highlight = 0}) => (
-  <div style={{height: 42, display: 'flex', alignItems: 'center', padding: '0 20px', borderTop: `1px solid ${C.line}`, fontSize: 16, color: C.text, background: `rgba(94,106,210,${0.14 * highlight})`}}>
+  <div style={{height: 42, display: 'flex', alignItems: 'center', padding: '0 20px', borderTop: `1px solid ${C.line}`, fontSize: 16, color: C.text, background: `rgba(155,107,255,${0.14 * highlight})`}}>
     {cells.map((c, i) => (
       <div key={i} style={{width: widths[i], display: 'flex', alignItems: 'center', gap: 10}}>{c}</div>
     ))}
@@ -661,7 +688,7 @@ const ConversationScene: React.FC = () => {
                 return (
                   <div key={k} style={{display: 'flex', alignItems: 'center', gap: 14, height: 40}}>
                     <div style={{width: 150, fontSize: 16, color: sel ? C.text : C.dim}}>{k}</div>
-                    <div style={{height: 24, borderRadius: 5, width: (v / 11) * 520 * t(f, b.at + 10 + j * 5, b.at + 30 + j * 5), background: sel ? C.accentSoft : C.accent, boxShadow: sel ? `0 0 18px rgba(140,149,232,0.6)` : 'none'}} />
+                    <div style={{height: 24, borderRadius: 5, width: (v / 11) * 520 * t(f, b.at + 10 + j * 5, b.at + 30 + j * 5), background: sel ? C.accentSoft : C.accent, boxShadow: sel ? `0 0 18px rgba(199,168,255,0.6)` : 'none'}} />
                     <div style={{fontSize: 16, fontWeight: 600, color: C.text}}>{v}</div>
                   </div>
                 );
@@ -736,15 +763,17 @@ const ConversationScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <Header kicker="2027 · the MCP App" title="The conversation builds the dashboard" color={C.green} />
-      <Win x={100} y={250} w={1180} h={680} title="Claude · ACME connector">
-        <div style={{position: 'absolute', left: 0, right: 0, top: 20, transform: `translateY(${-scroll}px)`}}>
-          {BLOCKS.map((b, i) => (f >= b.at ? renderBlock(b, i) : null))}
-          {[CLICK_BAR, CLICK_ROW, CLICK_REFUND].map((c, k) => (
-            <Ripple key={k} at={c} x={[barTarget, rowTarget, refundTarget][k]!.x + 4} y={[barTarget, rowTarget, refundTarget][k]!.y + 4} />
-          ))}
-          {f >= 290 && f < 575 ? <Cursor x={curPos.x} y={curPos.y} pressed={pressed} opacity={t(f, 290, 300) * t(f, 556, 572, 1, 0)} /> : null}
-        </div>
-      </Win>
+      <Plate x={72} y={240} w={1236} h={716} name="dusk" pad={28} sweep={t(f, 0, 760)}>
+        <Window title="Claude · ACME connector">
+          <div style={{position: 'absolute', left: 0, right: 0, top: 20, transform: `translateY(${-scroll}px)`}}>
+            {BLOCKS.map((b, i) => (f >= b.at ? renderBlock(b, i) : null))}
+            {[CLICK_BAR, CLICK_ROW, CLICK_REFUND].map((c, k) => (
+              <Ripple key={k} at={c} x={[barTarget, rowTarget, refundTarget][k]!.x + 4} y={[barTarget, rowTarget, refundTarget][k]!.y + 4} />
+            ))}
+            {f >= 290 && f < 575 ? <Cursor x={curPos.x} y={curPos.y} pressed={pressed} opacity={t(f, 290, 300) * t(f, 556, 572, 1, 0)} /> : null}
+          </div>
+  </Window>
+      </Plate>
 
       {/* the team's component library */}
       <div style={{position: 'absolute', left: 1320, top: 250, width: 500}}>
@@ -753,7 +782,7 @@ const ConversationScene: React.FC = () => {
           {USED.map(([name, at]) => {
             const lit = t(f, at, at + 12);
             return (
-              <div key={name} style={{height: 54, display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', background: C.panel, border: `1px solid ${lit > 0 ? `rgba(140,149,232,${0.2 + 0.6 * lit})` : C.line}`, borderRadius: 10, boxShadow: lit > 0 ? `0 0 ${20 * lit}px rgba(94,106,210,0.3)` : 'none'}}>
+              <div key={name} style={{height: 54, display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', background: C.panel, border: `1px solid ${lit > 0 ? `rgba(199,168,255,${0.2 + 0.6 * lit})` : C.line}`, borderRadius: 10, boxShadow: lit > 0 ? `0 0 ${20 * lit}px rgba(155,107,255,0.3)` : 'none'}}>
                 <div style={{width: 8, height: 8, borderRadius: 4, background: lit > 0 ? C.accentSoft : C.faint}} />
                 <div style={{fontSize: 17, fontWeight: 500, color: lit > 0 ? C.text : C.dim}}>{name}</div>
                 <div style={{marginLeft: 'auto', fontSize: 13, color: C.accentSoft, opacity: lit}}>in use</div>
@@ -796,7 +825,7 @@ const RecapScene: React.FC = () => {
     <AbsoluteFill>
       <Header kicker="The timeline" title="How your team sees the company" />
       <div style={{position: 'absolute', left: 160, right: 160, top: 430, height: 2, background: C.line2}}>
-        <div style={{height: 2, width: `${t(f, 6, 60, 0, 100, Easing.inOut(Easing.cubic))}%`, background: `linear-gradient(90deg, rgba(94,106,210,0.15), ${C.accent})`}} />
+        <div style={{height: 2, width: `${t(f, 6, 60, 0, 100, Easing.inOut(Easing.cubic))}%`, background: `linear-gradient(90deg, rgba(155,107,255,0.15), ${C.accent})`}} />
       </div>
       {cols.map((c, i) => {
         const s = pop(f, 16 + i * 22, fps);
@@ -804,12 +833,12 @@ const RecapScene: React.FC = () => {
         return (
           <div key={c.era} style={{position: 'absolute', left: 160 + i * 540, top: 416, width: 500, opacity: s, transform: `translateY(${(1 - s) * 24}px)`}}>
             <div style={{width: 30, height: 30, borderRadius: 15, background: hot ? C.accent : C.panel2, border: `2px solid ${hot ? C.accentSoft : C.line2}`, boxShadow: hot ? `0 0 24px ${C.accent}` : 'none', boxSizing: 'border-box', marginLeft: 0, marginTop: -14}} />
-            <div style={{marginTop: 18, fontSize: 18, fontWeight: 600, color: hot ? C.accentSoft : C.dim}}>{c.era}</div>
+            <div style={{marginTop: 18, fontSize: 18, fontWeight: 600, ...(hot ? plateText('dusk') : {color: C.dim})}}>{c.era}</div>
             <div style={{fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em', ...(hot ? {color: C.text} : {color: '#B9BEC6'})}}>{c.title}</div>
-            <div style={{marginTop: 18, background: hot ? 'rgba(94,106,210,0.08)' : C.panel, border: `1px solid ${hot ? 'rgba(140,149,232,0.5)' : C.line}`, borderRadius: 12, padding: '18px 22px', width: 470, boxSizing: 'border-box'}}>
+            <div style={{marginTop: 18, background: hot ? `${windowFill} padding-box, ${plates.dusk} border-box` : C.panel, border: hot ? '2px solid transparent' : `1px solid ${C.line}`, boxShadow: hot ? '0 30px 80px rgba(176,68,200,0.30)' : 'none', borderRadius: 12, padding: '18px 22px', width: 470, boxSizing: 'border-box'}}>
               {c.points.map((p, k) => (
                 <div key={p} style={{fontSize: 21, color: hot ? C.text : C.sub, lineHeight: '38px', opacity: t(f, 40 + i * 22 + k * 6, 52 + i * 22 + k * 6), display: 'flex', gap: 10}}>
-                  <span style={{color: hot ? C.green : C.faint}}>{hot ? '✓' : '·'}</span>
+                  <span style={{color: hot ? hue.pink : C.faint}}>{hot ? '✓' : '·'}</span>
                   {p}
                 </div>
               ))}
@@ -833,7 +862,7 @@ const EndScene: React.FC = () => {
       </div>
       <div style={{marginTop: 40, textAlign: 'center'}}>
         {['Build the components once.', 'Let the conversation build the dashboard.'].map((l, i) => (
-          <div key={l} style={{fontSize: 70, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1.18, opacity: t(f, 10 + i * 16, 26 + i * 16), transform: `translateY(${t(f, 10 + i * 16, 26 + i * 16, 18, 0)}px)`, ...(i === 1 ? {color: C.accentSoft} : GRAD)}}>
+          <div key={l} style={{fontSize: 70, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1.18, opacity: t(f, 10 + i * 16, 26 + i * 16), transform: `translateY(${t(f, 10 + i * 16, 26 + i * 16, 18, 0)}px)`, ...(i === 1 ? plateText('dusk') : GRAD)}}>
             {l}
           </div>
         ))}
@@ -852,7 +881,7 @@ const SCENES: [React.FC, number, number][] = [
   [FrozenScene, 210, 0],
   [CliScene, 320, 1],
   [SprawlScene, 330, 1],
-  [ComposeIntro, 170, 2],
+  [ComposeIntro, 250, 2],
   [ConversationScene, 760, 2],
   [RecapScene, 300, -1],
   [EndScene, 170, -1],
@@ -882,7 +911,7 @@ const RailLayer: React.FC = () => {
 export const Story: React.FC = () => {
   let from = 0;
   return (
-    <AbsoluteFill style={{background: `radial-gradient(1400px 620px at 50% -12%, rgba(94,106,210,0.12), transparent 62%), ${C.bg}`, fontFamily: SANS, color: C.text}}>
+    <AbsoluteFill style={{background: `radial-gradient(1400px 620px at 50% -12%, rgba(176,68,200,0.13), transparent 62%), radial-gradient(900px 500px at 100% 110%, rgba(106,69,238,0.10), transparent 60%), ${C.bg}`, fontFamily: SANS, color: C.text}}>
       {SCENES.map(([Comp, dur], i) => {
         const s = (
           <Sequence key={i} from={from} durationInFrames={dur}>

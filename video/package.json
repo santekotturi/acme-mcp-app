@@ -5,7 +5,8 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts Story out/acme-demo.mp4 --crf 18",
-    "still": "remotion still src/index.ts Story out/still.png --frame=1900"
+    "still": "remotion still src/index.ts Story out/still.png --frame=2070",
+    "still:brand": "remotion still src/index.ts BrandSheet out/brand-sheet.png"
   },
   "dependencies": {
     "@remotion/cli": "4.0.542",

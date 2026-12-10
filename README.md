@@ -7,7 +7,7 @@ Clone it, rename Acme, replace the demo orders with your own data, and add cards
 
 <a href="docs/media/acme-demo.mp4"><img src="docs/media/acme-demo.gif" width="800" alt="A timeline: pre-AI admin dashboards, then CLIs and frozen artifact dashboards, then an MCP App where the conversation composes live views from a component library"></a>
 
-<sub>45 seconds of highlights. The [full video (92 s)](docs/media/acme-demo.mp4) walks the timeline: pre-AI internal tools,
+<sub>47 seconds of highlights. The [full video (95 s)](docs/media/acme-demo.mp4) walks the timeline: pre-AI internal tools,
 2025–26 CLIs and artifacts, 2027 MCP Apps. Its token counts are illustrative; the preview host shows your real ones.
 Source and re-render steps: [video/](video/).</sub>
 
