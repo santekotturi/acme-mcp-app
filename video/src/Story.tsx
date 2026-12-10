@@ -169,10 +169,24 @@ const NAV = [
   'Webhooks', 'Cron jobs', 'Fix dupes', 'Fix dupes (again)', 'Admin users', 'Audit log', 'Settings', 'Settings (advanced)',
   'DO NOT USE – test', "Tom's page",
 ];
-const TABS = ['All', 'Open', 'Late', 'Late (new)', 'Held', 'Exceptions', 'Refunded', 'Archived', 'Custom view 1', 'Custom view 2'];
-const FILTERS = ['Warehouse', 'Carrier', 'Status', 'Region', 'Channel', 'SKU', 'Promo', 'Date', 'Assigned', 'Tag', 'Source', 'Priority'];
+const TABS = ['All', 'Open', 'Late', 'Late (new)', 'Held', 'Exceptions', 'Refunded', 'Archived', 'Custom view 2'];
+const FILTERS = ['Warehouse', 'Carrier', 'Status', 'Region', 'Channel', 'SKU', 'Promo', 'Date', 'Assigned', 'Tag'];
 const KPIS = [['GMV', '$1.2M'], ['AOV', '$84'], ['Orders', '14,212'], ['Returns', '3.1%'], ['NPS', '41'], ['Late?', 'No data']];
-const COLS = ['ID', 'Placed', 'Customer', 'Channel', 'WH', 'Carrier', 'SKU', 'Qty', 'Total', 'Promo', 'Status', 'Promised', 'Tag'];
+const COLS = ['ID', 'Placed', 'Customer', 'WH', 'Carrier', 'Total', 'Promo', 'Status', 'Promised'];
+
+const ADMIN_NAMES = ['J. Rivera', 'K. Okafor', 'L. Chen', 'S. Novak', 'M. Diaz', 'A. Patel', 'R. Kim', 'T. Brooks', 'E. Silva', 'N. Haddad', 'P. Ito'];
+const adminCell = (c: string, r: number): string => {
+  const x = (k: string) => random(`adm-${r}-${k}`);
+  if (c === 'ID') return `#${10400 + r * 7}`;
+  if (c === 'Placed') return `11-${24 + (r % 6)}`;
+  if (c === 'Customer') return ADMIN_NAMES[r % ADMIN_NAMES.length]!;
+  if (c === 'WH') return ['Reno', 'Dallas', 'Newark', 'Fresno'][Math.floor(x('w') * 4)]!;
+  if (c === 'Carrier') return ['UPS', 'FedEx', 'USPS', 'DHL'][Math.floor(x('c') * 4)]!;
+  if (c === 'Total') return `$${(20 + x('t') * 380).toFixed(2)}`;
+  if (c === 'Promo') return x('p') < 0.5 ? '—' : ['FALL10', 'VIP', 'SHIPFREE'][Math.floor(x('q') * 3)]!;
+  if (c === 'Status') return ['in transit', 'held', 'label', 'exception', 'shipped'][Math.floor(x('s') * 5)]!;
+  return `12-0${1 + (r % 6)}`;
+};
 
 const glow = (k: number): React.CSSProperties =>
   k > 0 ? {outline: `2px solid rgba(199,168,255,${k})`, outlineOffset: 2, borderRadius: 8, boxShadow: `0 0 ${24 * k}px rgba(155,107,255,0.55)`, color: C.text} : {};
@@ -180,59 +194,59 @@ const glow = (k: number): React.CSSProperties =>
 const AdminScene: React.FC = () => {
   const f = useCurrentFrame();
   const navShown = Math.min(NAV.length, Math.max(0, Math.floor((f - 16) / 2.2)));
-  const navScroll = Math.max(0, navShown * 27 - 600);
+  const navScroll = Math.max(0, navShown * 38 - 640);
   const focus = t(f, 236, 256);
   return (
     <AbsoluteFill>
       <Header kicker="Pre-AI" title="You built internal tools for everything" />
-      <Win x={100} y={250} w={1720} h={680} title="admin.acme.internal / Orders (v3)">
+      <Win x={100} y={236} w={1720} h={730} title="admin.acme.internal / Orders (v3)">
         <div style={{display: 'flex', height: '100%', fontFamily: SANS}}>
           {/* sidebar */}
-          <div style={{width: 250, borderRight: `1px solid ${C.line}`, background: '#0E0F11', overflow: 'hidden', position: 'relative'}}>
+          <div style={{width: 300, borderRight: `1px solid ${C.line}`, background: '#0E0F11', overflow: 'hidden', position: 'relative'}}>
             <div style={{transform: `translateY(${-navScroll}px)`, padding: '12px 10px'}}>
               {NAV.slice(0, navShown).map((n, i) => (
-                <div key={n} style={{height: 27, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', fontSize: 14, color: /legacy|old|DO NOT|again|2019|Tom/.test(n) ? C.faint : i === 1 ? C.text : C.dim, background: i === 1 ? 'rgba(255,255,255,0.05)' : 'transparent', borderRadius: 6}}>
-                  <div style={{width: 12, height: 12, borderRadius: 3, border: `1px solid ${C.line2}`}} />
+                <div key={n} style={{height: 38, display: 'flex', alignItems: 'center', gap: 10, padding: '0 10px', fontSize: 20, color: /legacy|old|DO NOT|again|2019|Tom/.test(n) ? C.faint : i === 1 ? C.text : C.dim, background: i === 1 ? 'rgba(255,255,255,0.05)' : 'transparent', borderRadius: 6}}>
+                  <div style={{width: 15, height: 15, borderRadius: 4, border: `1px solid ${C.line2}`}} />
                   {n}
                 </div>
               ))}
             </div>
           </div>
           {/* main */}
-          <div style={{flex: 1, padding: '16px 22px', position: 'relative', overflow: 'hidden'}}>
-            <div style={{fontSize: 14, color: C.dim}}>Orders › Orders (v3)</div>
-            <div style={{marginTop: 10, fontSize: 14, color: '#E8C872', background: 'rgba(242,201,76,0.08)', border: '1px solid rgba(242,201,76,0.25)', borderRadius: 8, padding: '8px 12px', opacity: t(f, 30, 40)}}>
-              ⚠ Orders (v2) is deprecated. Use Orders (v3). Some reports still read v2. Ask #ops-tools before exporting.
+          <div style={{flex: 1, padding: '18px 26px', position: 'relative', overflow: 'hidden'}}>
+            <div style={{fontSize: 19, color: C.dim}}>Orders › Orders (v3)</div>
+            <div style={{marginTop: 12, fontSize: 19, color: '#E8C872', background: 'rgba(242,201,76,0.08)', border: '1px solid rgba(242,201,76,0.25)', borderRadius: 8, padding: '10px 14px', opacity: t(f, 30, 40)}}>
+              ⚠ Orders (v2) is deprecated. Use v3. Some reports still read v2. Ask #ops-tools first.
             </div>
             <div style={{display: 'flex', gap: 10, marginTop: 12, opacity: t(f, 40, 52), position: 'relative', zIndex: 2}}>
               {KPIS.map(([k, v]) => (
-                <div key={k} style={{flex: 1, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 8, padding: '8px 12px', opacity: k === 'Late?' ? 1 : 1 - 0.75 * focus, ...(k === 'Late?' ? glow(focus) : {})}}>
-                  <div style={{fontSize: 12, color: C.dim}}>{k}</div>
-                  <div style={{fontSize: 20, fontWeight: 600, color: v === 'No data' ? C.faint : C.text}}>{v}</div>
+                <div key={k} style={{flex: 1, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 8, padding: '10px 14px', opacity: k === 'Late?' ? 1 : 1 - 0.75 * focus, ...(k === 'Late?' ? glow(focus) : {})}}>
+                  <div style={{fontSize: 16, color: C.dim}}>{k}</div>
+                  <div style={{fontSize: 30, fontWeight: 600, color: v === 'No data' ? C.faint : C.text}}>{v}</div>
                 </div>
               ))}
             </div>
             <div style={{display: 'flex', gap: 4, marginTop: 14, borderBottom: `1px solid ${C.line}`, opacity: t(f, 52, 62), position: 'relative', zIndex: 2}}>
               {TABS.map((tab) => (
-                <div key={tab} style={{fontSize: 14, padding: '8px 12px', color: tab === 'All' ? C.text : C.dim, borderBottom: tab === 'All' ? `2px solid ${C.accent}` : '2px solid transparent', opacity: tab.startsWith('Late') ? 1 : 1 - 0.75 * focus, ...(tab.startsWith('Late') ? glow(focus) : {})}}>{tab}</div>
+                <div key={tab} style={{fontSize: 19, padding: '10px 12px', whiteSpace: 'nowrap', color: tab === 'All' ? C.text : C.dim, borderBottom: tab === 'All' ? `2px solid ${C.accent}` : '2px solid transparent', opacity: tab.startsWith('Late') ? 1 : 1 - 0.75 * focus, ...(tab.startsWith('Late') ? glow(focus) : {})}}>{tab}</div>
               ))}
             </div>
             <div style={{display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12, opacity: t(f, 62, 74)}}>
               {FILTERS.map((x) => (
-                <div key={x} style={{fontSize: 13, color: C.dim, border: `1px solid ${C.line}`, borderRadius: 6, padding: '4px 10px'}}>{x} ▾</div>
+                <div key={x} style={{fontSize: 17, color: C.dim, border: `1px solid ${C.line}`, borderRadius: 7, padding: '5px 12px'}}>{x} ▾</div>
               ))}
-              <div style={{fontSize: 13, color: C.accentSoft, padding: '4px 6px'}}>More filters (14)</div>
+              <div style={{fontSize: 17, color: C.accentSoft, padding: '5px 6px'}}>More filters (14)</div>
             </div>
-            <div style={{marginTop: 12, fontSize: 12.5, fontFamily: MONO, color: '#9AA3AE', opacity: t(f, 74, 90)}}>
-              <div style={{display: 'grid', gridTemplateColumns: `repeat(${COLS.length}, 1fr)`, gap: 8, padding: '6px 0', color: C.faint, borderBottom: `1px solid ${C.line}`}}>
+            <div style={{marginTop: 14, fontSize: 17, fontFamily: MONO, color: '#9AA3AE', opacity: t(f, 74, 90)}}>
+              <div style={{display: 'grid', gridTemplateColumns: `repeat(${COLS.length}, 1fr)`, gap: 8, padding: '8px 0', color: C.faint, borderBottom: `1px solid ${C.line}`}}>
                 {COLS.map((c) => (
                   <div key={c}>{c}</div>
                 ))}
               </div>
               {Array.from({length: 11}).map((_, r) => (
-                <div key={r} style={{display: 'grid', gridTemplateColumns: `repeat(${COLS.length}, 1fr)`, gap: 8, padding: '6px 0', borderBottom: `1px solid ${C.line}`}}>
+                <div key={r} style={{display: 'grid', gridTemplateColumns: `repeat(${COLS.length}, 1fr)`, gap: 8, padding: '8px 0', borderBottom: `1px solid ${C.line}`}}>
                   {COLS.map((c, i) => (
-                    <div key={c} style={{whiteSpace: 'nowrap', overflow: 'hidden'}}>{i === 0 ? `#${10400 + r * 7}` : i === 11 ? `12-0${1 + (r % 6)}` : '—·—'.slice(0, 1 + Math.floor(random(`${r}${c}`) * 3)) + Math.floor(random(`v${r}${c}`) * 90)}</div>
+                    <div key={c} style={{whiteSpace: 'nowrap', overflow: 'hidden'}}>{adminCell(c, r)}</div>
                   ))}
                 </div>
               ))}
@@ -241,7 +255,7 @@ const AdminScene: React.FC = () => {
             <div style={{position: 'absolute', left: 0, right: 0, top: 220, bottom: 0, background: `rgba(8,9,10,${0.7 * focus})`, pointerEvents: 'none'}} />
             {f >= 236 ? (
               <div style={{position: 'absolute', left: 120, top: 260, zIndex: 3, display: 'flex', gap: 12, alignItems: 'center', opacity: t(f, 250, 264)}}>
-                <div style={{fontSize: 18, color: C.text, background: C.panel2, border: `1px solid ${C.line2}`, borderRadius: 10, padding: '10px 14px'}}>
+                <div style={{fontSize: 28, fontWeight: 500, color: C.text, background: C.panel2, border: `1px solid ${C.line2}`, borderRadius: 14, padding: '16px 22px', boxShadow: '0 20px 60px rgba(0,0,0,0.6)'}}>
                   New hire: “I just need the late orders… which of the three ‘late’ pages is right?”
                 </div>
               </div>
