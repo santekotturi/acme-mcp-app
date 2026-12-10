@@ -5,7 +5,10 @@ draws real cards inside Claude** (and any other MCP Apps host) for everyone else
 
 Clone it, rename Acme, replace the demo orders with your own data, and add cards.
 
-![What the model reads vs what the card gets](docs/preview.png)
+<a href="docs/media/acme-demo.mp4"><img src="docs/media/acme-demo.gif" width="800" alt="From a CLI's wall of text, to a sprawl of dashboards, to one card in Claude filled with live data"></a>
+
+<sub>30 seconds of highlights. The [full video (78 s)](docs/media/acme-demo.mp4) tells the story: a CLI, then artifact
+sprawl, then the MCP App. Its token counts are illustrative; the preview host shows your real ones.</sub>
 
 ## Why this shape
 
@@ -48,6 +51,10 @@ This repo is step 3, built on top of step 1, so you keep the CLI and gain the ca
   (`visibility: ["app"]`), with a single-use token the server minted for this person and this order when it drew the card.
 - **Capabilities first.** Every operation is defined once in `packages/core`. The CLI generates its commands from it and the
   MCP server exposes it to agents, with the same role checks and the same preview-then-confirm for changes.
+
+The preview host (`pnpm --filter @acme/mcp-server preview`) shows the split for every card:
+
+![The Late Orders card next to what the model reads (about 120 tokens) and what the card gets (about 4,400)](docs/media/preview.png)
 
 More in [docs/architecture.md](docs/architecture.md).
 
