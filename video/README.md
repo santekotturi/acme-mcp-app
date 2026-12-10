@@ -7,11 +7,11 @@ Everything in it is drawn in `src/Story.tsx`: no screen recordings, so you can c
 cd video
 pnpm install --ignore-workspace
 pnpm studio        # edit with a live preview
-pnpm render        # → out/acme-demo.mp4 (1080p, about 95 s)
+pnpm render        # → out/acme-demo.mp4 (1080p, about 97 s)
 ```
 
 The scenes are listed at the bottom of `Story.tsx` (`SCENES`) with their lengths in frames (30 per second):
-title, the pre-AI admin dashboard, "a dashboard is a question someone asked once", the CLI, artifact sprawl,
+the hook ("running a startup has always been hard…"), the pre-AI admin dashboard, "a dashboard is a question someone asked once", the CLI, artifact sprawl,
 "not generated, composed", the conversation that builds the dashboard, the timeline recap, and the end card.
 
 Make it yours: rename ACME, swap the orders for your own domain, and change the components in the 2027 scene to the ones

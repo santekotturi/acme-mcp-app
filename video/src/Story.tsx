@@ -135,17 +135,27 @@ const Rail: React.FC<{era: number; progress: number; opacity: number}> = ({era, 
 
 // ───────────────────────── 0. title ─────────────────────────
 
+/** The hook: three beats, each dimming the one before it. No company name: ACME is only the demo inside. */
 const TitleScene: React.FC = () => {
   const f = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const p = pop(f, 4, fps);
+  const beat = (at: number) => ({opacity: t(f, at, at + 14), transform: `translateY(${t(f, at, at + 16, 22, 0)}px)`, filter: `blur(${t(f, at, at + 12, 8, 0)}px)`});
+  const dimAfter = (at: number) => 1 - 0.62 * t(f, at, at + 14);
+  const line: React.CSSProperties = {fontSize: 84, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1.16};
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 34, transform: `scale(${0.9 + 0.1 * p})`, opacity: p}}>
-        <Logo size={130} />
-        <div style={{fontSize: 118, fontWeight: 600, letterSpacing: '-0.05em', ...GRAD}}>ACME Co.</div>
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', textAlign: 'center'}}>
+      <div style={{position: 'absolute', left: 560, right: 560, top: 640, height: 160, background: plates.dusk, filter: 'blur(110px)', opacity: 0.4 * t(f, 92, 120), borderRadius: 80}} />
+      <div style={{position: 'relative'}}>
+        <div style={{...line, ...beat(4), opacity: t(f, 4, 18) * dimAfter(40)}}>
+          <span style={GRAD}>Running a startup has always been hard.</span>
+        </div>
+        <div style={{...line, ...beat(40), opacity: t(f, 40, 54) * dimAfter(92)}}>
+          <span style={GRAD}>AI was making the easy things </span>
+          <span style={{...plateText('ember'), display: 'inline-block', opacity: t(f, 62, 72), transform: `scale(${t(f, 62, 76, 1.25, 1)})`}}>hard.</span>
+        </div>
+        <div style={{...line, fontSize: 112, marginTop: 26, ...beat(92)}}>
+          <span style={plateText('dusk')}>Until we fixed it.</span>
+        </div>
       </div>
-      <div style={{fontSize: 40, color: C.dim, marginTop: 30, opacity: t(f, 20, 36), letterSpacing: '-0.02em'}}>How a company looks at itself, then and next</div>
     </AbsoluteFill>
   );
 };
@@ -857,9 +867,6 @@ const EndScene: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-      <div style={{opacity: t(f, 0, 14)}}>
-        <Logo size={92} />
-      </div>
       <div style={{marginTop: 40, textAlign: 'center'}}>
         {['Build the components once.', 'Let the conversation build the dashboard.'].map((l, i) => (
           <div key={l} style={{fontSize: 70, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1.18, opacity: t(f, 10 + i * 16, 26 + i * 16), transform: `translateY(${t(f, 10 + i * 16, 26 + i * 16, 18, 0)}px)`, ...(i === 1 ? plateText('dusk') : GRAD)}}>
@@ -867,7 +874,7 @@ const EndScene: React.FC = () => {
           </div>
         ))}
       </div>
-      <div style={{marginTop: 40, fontSize: 28, color: C.dim, opacity: t(f, 50, 66)}}>acme-mcp-app · a starter for your team's CLI and MCP App</div>
+      <div style={{marginTop: 40, fontSize: 28, color: C.dim, opacity: t(f, 50, 66)}}>A starter for your team's CLI and MCP App, ready to deploy</div>
     </AbsoluteFill>
   );
 };
@@ -876,7 +883,7 @@ const EndScene: React.FC = () => {
 
 /** [component, frames, era on the rail (-1 hides it)] */
 const SCENES: [React.FC, number, number][] = [
-  [TitleScene, 120, -1],
+  [TitleScene, 165, -1],
   [AdminScene, 390, 0],
   [FrozenScene, 210, 0],
   [CliScene, 320, 1],
