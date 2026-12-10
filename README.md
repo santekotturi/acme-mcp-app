@@ -5,20 +5,24 @@ draws real cards inside Claude** (and any other MCP Apps host) for everyone else
 
 Clone it, rename Acme, replace the demo orders with your own data, and add cards.
 
-<a href="docs/media/acme-demo.mp4"><img src="docs/media/acme-demo.gif" width="800" alt="From a CLI's wall of text, to a sprawl of dashboards, to one card in Claude filled with live data"></a>
+<a href="docs/media/acme-demo.mp4"><img src="docs/media/acme-demo.gif" width="800" alt="A timeline: pre-AI admin dashboards, then CLIs and frozen artifact dashboards, then an MCP App where the conversation composes live views from a component library"></a>
 
-<sub>30 seconds of highlights. The [full video (78 s)](docs/media/acme-demo.mp4) tells the story: a CLI, then artifact
-sprawl, then the MCP App. Its token counts are illustrative; the preview host shows your real ones.</sub>
+<sub>45 seconds of highlights. The [full video (92 s)](docs/media/acme-demo.mp4) walks the timeline: pre-AI internal tools,
+2025–26 CLIs and artifacts, 2027 MCP Apps. Its token counts are illustrative; the preview host shows your real ones.
+Source and re-render steps: [video/](video/).</sub>
 
 ## Why this shape
 
-Most companies end up here:
+Most companies go through the same eras:
 
+0. **Internal tools for everything (pre-AI).** One admin dashboard per feature, never cleaned up. Every page is a
+   question someone asked once, frozen into a layout, and everyone inherits all of it.
 1. **A CLI that runs everything.** Great for engineers and for Claude Code. But every answer is a wall of text and ASCII
    tables, and Claude spends tens of thousands of tokens reading rows and typing them back.
 2. **Artifacts and dashboards.** Someone asks Claude for a dashboard, then everyone does. Now there are hundreds, each with
    its own copy of the data and its own answer to "how many orders are late?"
-3. **An MCP App.** The team builds each card once. Claude picks the card and the server fills it with live data. The model
+3. **An MCP App.** The team builds its components once. Claude composes them for each question and the server fills them
+   with live data, so every question gets its own view and there's no dashboard to maintain afterwards. The model
    reads a two-line note instead of every row, everyone sees the same numbers and buttons, and every click runs on your
    server as the signed-in person.
 
