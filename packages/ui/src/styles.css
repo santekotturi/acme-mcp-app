@@ -1,0 +1,99 @@
+/*
+ * Host first: MCP Apps hosts pass their own colors and fonts as CSS variables (applyHostStyleVariables), so a card looks
+ * native in Claude, ChatGPT or anywhere else. The values after each comma are this starter's own look (quiet, Linear-ish),
+ * used when a host sends nothing.
+ */
+:root {
+  color-scheme: light dark;
+  --bg: var(--color-background-primary, #ffffff);
+  --panel: var(--color-background-secondary, #f7f8f9);
+  --text: var(--color-text-primary, #1b1c1e);
+  --dim: var(--color-text-secondary, #6b6f76);
+  --line: var(--color-border-primary, rgba(0, 0, 0, 0.09));
+  --accent: #5e6ad2;
+  --green: #4cb782;
+  --yellow: #d9a520;
+  --red: #eb5757;
+  --radius: var(--border-radius-md, 10px);
+  --font: var(--font-sans, Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  --mono: var(--font-mono, ui-monospace, 'SF Mono', Menlo, monospace);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: var(--color-background-primary, #0f1011);
+    --panel: var(--color-background-secondary, #16171a);
+    --text: var(--color-text-primary, #f7f8f8);
+    --dim: var(--color-text-secondary, #8a8f98);
+    --line: var(--color-border-primary, rgba(255, 255, 255, 0.08));
+    --yellow: #f2c94c;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: var(--color-background-primary, #0f1011);
+  --panel: var(--color-background-secondary, #16171a);
+  --text: var(--color-text-primary, #f7f8f8);
+  --dim: var(--color-text-secondary, #8a8f98);
+  --line: var(--color-border-primary, rgba(255, 255, 255, 0.08));
+  --yellow: #f2c94c;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+body {
+  font: 14px/1.45 var(--font);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  padding: var(--safe-top, 0) 0 var(--safe-bottom, 0);
+}
+
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.card-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.card-head h1 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+.logo {
+  width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+  background: linear-gradient(180deg, #7480e0, #4b56c0); color: #fff; font-weight: 600; font-size: 13px;
+}
+.live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+.summary { display: flex; align-items: flex-end; gap: 28px; padding: 14px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.big { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--accent); }
+.big.muted { color: var(--text); }
+.label { font-size: 12px; color: var(--dim); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.chip { font-size: 12px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+.chip b { color: var(--text); font-weight: 500; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: grid; grid-template-columns: 16px 86px minmax(90px, 1fr) minmax(0, 1fr) 34px auto;
+  align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: 0; }
+.row.is-done { opacity: 0.6; }
+.status { width: 16px; height: 16px; }
+.status.late circle { fill: none; stroke: var(--yellow); stroke-width: 1.5; }
+.status.late path { fill: var(--yellow); }
+.status.done circle { fill: var(--accent); }
+.status.done path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.id { font: 12.5px var(--mono); color: var(--dim); }
+.who { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { color: var(--dim); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.late-by { color: var(--yellow); font-weight: 500; font-variant-numeric: tabular-nums; }
+.actions { display: flex; gap: 6px; justify-content: flex-end; }
+.ok { color: var(--green); font-weight: 500; font-size: 12.5px; }
+.error { grid-column: 2 / -1; color: var(--red); font-size: 12.5px; }
+
+button { font: 500 12.5px var(--font); border-radius: 7px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+button.primary { background: var(--accent); color: #fff; border: 1px solid transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+button.primary:disabled { opacity: 0.6; cursor: default; }
+button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+button.more { display: block; width: 100%; background: var(--panel); color: var(--dim); border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 9px; }
+.empty { padding: 24px 16px; color: var(--dim); text-align: center; }
+
+@media (max-width: 520px) {
+  .row { grid-template-columns: 16px 1fr auto; }
+  .id, .meta { display: none; }
+  .late-by { justify-self: end; }
+  .actions { grid-column: 2 / -1; justify-content: flex-start; }
+}

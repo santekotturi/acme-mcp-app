@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Acme card preview</title>
+    <style>
+      :root { color-scheme: light dark; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; }
+      body { margin: 0; display: grid; grid-template-columns: 1fr 360px; min-height: 100vh; background: #f4f5f6; color: #1b1c1e; }
+      :root[data-theme='dark'] body { background: #08090a; color: #f7f8f8; }
+      main { padding: 32px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+      .bubble { align-self: center; max-width: 720px; width: 100%; text-align: right; }
+      .bubble span { display: inline-block; background: rgba(127,127,127,.14); padding: 8px 12px; border-radius: 10px; }
+      iframe { border: 0; max-width: 100%; background: transparent; }
+      aside { border-left: 1px solid rgba(127,127,127,.25); padding: 16px; overflow: auto; font-size: 12px; }
+      aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; margin: 16px 0 6px; }
+      pre { white-space: pre-wrap; word-break: break-word; background: rgba(127,127,127,.1); padding: 8px; border-radius: 6px; margin: 0 0 6px; }
+      .n { font-variant-numeric: tabular-nums; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="bubble"><span id="ask"></span></div>
+      <iframe id="view" title="Card"></iframe>
+    </main>
+    <aside>
+      <h2>What the model reads</h2>
+      <pre id="model"></pre>
+      <h2>What the card gets</h2>
+      <pre id="card"></pre>
+      <h2>Events</h2>
+      <div id="log"></div>
+    </aside>
+    <script type="module" src="./host.ts"></script>
+  </body>
+</html>
