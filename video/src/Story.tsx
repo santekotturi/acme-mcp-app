@@ -359,6 +359,39 @@ const TITLES = ['late-orders', 'Late Orders v2', 'late orders (Maya)', 'ops boar
 const PEOPLE = ['Maya', 'Dev', 'Priya', 'Tom', 'Ana', 'Luis', 'Kim', 'Sam', 'Ravi', 'Jo'];
 const TILE_COLORS = [C.accent, C.blue, C.green, C.yellow, '#B58CFF'];
 
+// every homemade dashboard picked its own chart: no two tiles look alike
+const CHART_KINDS = ['bars', 'line', 'donut', 'hbars', 'area', 'scatter', 'stat', 'table', 'pie', 'heat', 'stacked', 'gauge', 'step', 'spark'] as const;
+const TileChart: React.FC<{i: number; color: string}> = ({i, color}) => {
+  const kind = CHART_KINDS[(i * 5) % CHART_KINDS.length]!;
+  const r = (k: string | number) => random(`c-${i}-${k}`);
+  const W = 144;
+  const H = 54;
+  const pts = (n: number) => Array.from({length: n}, (_, k) => [(k / (n - 1)) * W, 6 + r(k) * (H - 12)] as const);
+  const line = (n: number) => pts(n).map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const muted = 'rgba(255,255,255,0.14)';
+  const second = color === C.yellow ? C.blue : C.yellow;
+  if (kind === 'stat') return <div style={{fontSize: 34, fontWeight: 600, color, letterSpacing: '-0.03em', lineHeight: '54px'}}>{[42, 37, 51, 44, 39][i % 5]}</div>;
+  if (kind === 'table') return <div style={{display: 'flex', flexDirection: 'column', gap: 5, paddingTop: 4}}>{[0, 1, 2, 3, 4].map((k) => <div key={k} style={{display: 'flex', gap: 6}}><div style={{flex: 2, height: 6, borderRadius: 2, background: k === 0 ? color : muted, opacity: k === 0 ? 0.7 : 1}} /><div style={{flex: 1, height: 6, borderRadius: 2, background: muted}} /></div>)}</div>;
+  if (kind === 'bars') return <div style={{display: 'flex', alignItems: 'flex-end', gap: 4, height: H}}>{[0, 1, 2, 3, 4, 5].map((k) => <div key={k} style={{flex: 1, height: 10 + r(k) * 44, background: color, opacity: 0.85, borderRadius: 2}} />)}</div>;
+  if (kind === 'hbars') return <div style={{display: 'flex', flexDirection: 'column', gap: 5, paddingTop: 2}}>{[0, 1, 2, 3].map((k) => <div key={k} style={{height: 8, width: `${30 + r(k) * 70}%`, background: color, opacity: 0.85, borderRadius: 2}} />)}</div>;
+  if (kind === 'heat') return <div style={{display: 'grid', gridTemplateColumns: 'repeat(9, 1fr)', gap: 3, paddingTop: 2}}>{Array.from({length: 27}).map((_, k) => <div key={k} style={{height: 14, borderRadius: 2, background: color, opacity: 0.12 + r(k) * 0.85}} />)}</div>;
+  if (kind === 'stacked') return <div style={{display: 'flex', alignItems: 'flex-end', gap: 5, height: H}}>{[0, 1, 2, 3, 4].map((k) => <div key={k} style={{flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%'}}><div style={{height: 6 + r(`a${k}`) * 16, background: second, opacity: 0.8}} /><div style={{height: 6 + r(`b${k}`) * 22, background: color, opacity: 0.85, borderRadius: '0 0 2px 2px'}} /></div>)}</div>;
+  const svg = (children: React.ReactNode) => <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>{children}</svg>;
+  if (kind === 'line' || kind === 'spark') return svg(<><polyline points={line(kind === 'spark' ? 12 : 7)} fill="none" stroke={color} strokeWidth={kind === 'spark' ? 1.6 : 2.4} strokeLinejoin="round" />{kind === 'line' ? <polyline points={line(7).split(' ').map((p) => { const [x, y] = p.split(','); return `${x},${Math.min(H - 2, Number(y) + 10)}`; }).join(' ')} fill="none" stroke={muted} strokeWidth={2} strokeDasharray="4 3" /> : null}</>);
+  if (kind === 'area') { const p = line(8); return svg(<><polygon points={`0,${H} ${p} ${W},${H}`} fill={color} opacity={0.25} /><polyline points={p} fill="none" stroke={color} strokeWidth={2} /></>); }
+  if (kind === 'step') { const p = pts(7); const d = p.map(([x, y], k) => (k === 0 ? `M${x},${y}` : `H${x}V${y}`)).join(''); return svg(<path d={d} fill="none" stroke={color} strokeWidth={2.2} />); }
+  if (kind === 'scatter') return svg(<>{Array.from({length: 16}).map((_, k) => <circle key={k} cx={4 + r(`x${k}`) * (W - 8)} cy={4 + r(`y${k}`) * (H - 8)} r={2.6} fill={color} opacity={0.85} />)}</>);
+  if (kind === 'gauge') { const v = 0.3 + r('g') * 0.6; const a = Math.PI * (1 - v); return svg(<><path d={`M ${W / 2 - 40} ${H - 4} A 40 40 0 0 1 ${W / 2 + 40} ${H - 4}`} fill="none" stroke={muted} strokeWidth={8} /><path d={`M ${W / 2 - 40} ${H - 4} A 40 40 0 0 1 ${W / 2 + 40 * Math.cos(a)} ${H - 4 - 40 * Math.sin(a)}`} fill="none" stroke={color} strokeWidth={8} /></>); }
+  // pie / donut
+  const slices = [0.45 + r('p0') * 0.15, 0.2 + r('p1') * 0.1];
+  const cols = [color, second, muted];
+  let acc = 0;
+  const cx = W / 2;
+  const cy = H / 2;
+  const R = 25;
+  return svg(<>{[...slices, 1 - slices[0]! - slices[1]!].map((s, k) => { const a0 = acc * 2 * Math.PI - Math.PI / 2; acc += s; const a1 = acc * 2 * Math.PI - Math.PI / 2; const large = s > 0.5 ? 1 : 0; return <path key={k} d={`M${cx},${cy} L${cx + R * Math.cos(a0)},${cy + R * Math.sin(a0)} A${R},${R} 0 ${large} 1 ${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)} Z`} fill={cols[k]} opacity={0.9} />; })}{kind === 'donut' ? <circle cx={cx} cy={cy} r={13} fill={C.panel} /> : null}</>);
+};
+
 const SprawlScene: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -384,10 +417,8 @@ const SprawlScene: React.FC = () => {
             <div key={i} style={{width: 164, height: 118, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 10, padding: 10, boxSizing: 'border-box', transform: `scale(${s})`, opacity: s}}>
               <div style={{fontSize: 12.5, color: C.text, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{TITLES[i % TITLES.length]}</div>
               <div style={{fontSize: 11, color: C.dim}}>{PEOPLE[(i * 7) % PEOPLE.length]} · {1 + (i % 9)}d ago</div>
-              <div style={{display: 'flex', alignItems: 'flex-end', gap: 4, height: 54, marginTop: 8}}>
-                {[0, 1, 2, 3, 4, 5].map((k) => (
-                  <div key={k} style={{flex: 1, height: 10 + random(`b-${i}-${k}`) * 44, background: TILE_COLORS[hue], opacity: 0.8, borderRadius: 2}} />
-                ))}
+              <div style={{height: 54, marginTop: 8}}>
+                <TileChart i={i} color={TILE_COLORS[hue]!} />
               </div>
             </div>
           );
