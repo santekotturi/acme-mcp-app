@@ -39,8 +39,8 @@ fi
 
 echo "# 3. Build from source and deploy"
 # --allow-unauthenticated: Cloud Run lets the request in, and the server's own OAuth check decides who it is.
-# --max-instances=1: confirmations and card tokens are kept in memory (src/oneTime.ts). Move them to a shared store
-#   before raising it.
+# --max-instances=1: confirmations and card tokens are kept in memory unless UPSTASH_REDIS_REST_URL/TOKEN are set
+#   (src/grants.ts). Set those before raising it.
 run gcloud run deploy "$SERVICE" \
   --project "$PROJECT" --region "$REGION" --source . \
   --allow-unauthenticated \

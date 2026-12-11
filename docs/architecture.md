@@ -86,8 +86,32 @@ server will let them do.
 `POST /mcp` builds a fresh `McpServer` for the signed-in person, answers, and is gone (`sessionIdGenerator: undefined`,
 JSON responses). Any instance can answer any request, so scaling is just more instances.
 
-Two things do hold state: pending confirmations and spent card tokens (`src/oneTime.ts`). They live in memory, which is
-why the Cloud Run script sets `--max-instances 1`. Move them to Redis, Firestore or Postgres before you scale out.
+Two things do hold state: pending confirmations and spent card tokens (`src/grants.ts`). They go through a two-method
+`KV` interface (`setIfAbsent` with an expiry, and `take`, which reads and deletes in one step). Pick by platform:
+
+| KV | When |
+|---|---|
+| `memoryKV()` | one process: local, or one container (`--max-instances 1`, `fly scale count 1`) |
+| `upstashKV()` (set `UPSTASH_REDIS_REST_URL` / `_TOKEN`) | several instances, Lambda, Vercel: plain `fetch`, works everywhere |
+| the `Grants` Durable Object (`src/cloudflare.ts`) | Cloudflare Workers |
+| your own: DynamoDB, Postgres, Firestore | two methods; each has a conditional write and a delete-returning-old |
+
+## Runs anywhere
+
+`src/app.ts` is the whole server as one web-standard handler, `fetch(Request) → Response`. It uses only `fetch`, Web Crypto
+and the MCP SDK's `WebStandardStreamableHTTPServerTransport`, so it has no idea what it runs on. The card HTML is imported
+as a string (`@acme/ui/app-html`, written by `pnpm build`), so nothing reads files at run time. Each platform gets a
+short entry file that hands it requests:
+
+| Entry | Platform |
+|---|---|
+| `src/node.ts` | Node: local, Docker, Cloud Run, Fly.io, Rivet, ECS/Fargate, App Runner, Render, Railway, a VM |
+| `src/bun.ts`, `src/deno.ts` | Bun, Deno (and Deno Deploy) |
+| `src/lambda.ts` | AWS Lambda (Function URL or API Gateway HTTP API) |
+| `src/cloudflare.ts` | Cloudflare Workers, with a Durable Object for the KV |
+| `src/stdio.ts` | a desktop app that starts the server as a local process |
+
+`packages/mcp-server/scripts/smoke.mjs <url> <token>` runs the same ten checks against any of them.
 
 ## Security model in one list
 

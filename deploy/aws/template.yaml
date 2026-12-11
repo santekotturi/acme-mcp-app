@@ -1,0 +1,50 @@
+# AWS Lambda + Function URL, with AWS SAM.
+#   pnpm build && pnpm --filter @acme/mcp-server build:lambda
+#   sam deploy --guided --template-file deploy/aws/template.yaml
+# The Function URL it prints (https://<id>.lambda-url.<region>.on.aws) is your PUBLIC_URL; run `sam deploy` again with it.
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Acme MCP server
+
+Parameters:
+  PublicUrl:
+    Type: String
+    Description: The https origin people add to Claude, without /mcp (your Function URL or custom domain)
+  OidcIssuer:
+    Type: String
+  CardSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+  UpstashUrl:
+    Type: String
+    Description: Shared store for confirmations and card tokens. Lambda runs many copies at once, so this is required.
+  UpstashToken:
+    Type: String
+    NoEcho: true
+
+Resources:
+  McpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../../packages/mcp-server/dist/lambda
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 60
+      Environment:
+        Variables:
+          AUTH_MODE: oidc
+          PUBLIC_URL: !Ref PublicUrl
+          OIDC_ISSUER: !Ref OidcIssuer
+          CARD_SECRET: !Ref CardSecret
+          UPSTASH_REDIS_REST_URL: !Ref UpstashUrl
+          UPSTASH_REDIS_REST_TOKEN: !Ref UpstashToken
+      FunctionUrlConfig:
+        # Lambda lets the request in; the server's own OAuth check decides who it is.
+        AuthType: NONE
+
+Outputs:
+  McpUrl:
+    Value: !Sub "${McpFunctionUrl.FunctionUrl}mcp"

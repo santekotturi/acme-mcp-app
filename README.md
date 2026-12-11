@@ -5,17 +5,24 @@ draws real cards inside Claude** (and any other MCP Apps host) for everyone else
 
 Clone it, rename Acme, replace the demo orders with your own data, and add cards.
 
-![What the model reads vs what the card gets](docs/preview.png)
+<a href="docs/media/acme-demo.mp4"><img src="docs/media/acme-demo.gif" width="800" alt="A timeline: pre-AI admin dashboards, then CLIs and frozen artifact dashboards, then an MCP App where the conversation composes live views from a component library"></a>
+
+<sub>50 seconds of highlights. The [full video (97 s)](docs/media/acme-demo.mp4) walks the timeline: pre-AI internal tools,
+2025–26 CLIs and artifacts, 2027 MCP Apps. Its token counts are illustrative; the preview host shows your real ones.
+Source and re-render steps: [video/](video/).</sub>
 
 ## Why this shape
 
-Most companies end up here:
+Most companies go through the same eras:
 
+0. **Internal tools for everything (pre-AI).** One admin dashboard per feature, never cleaned up. Every page is a
+   question someone asked once, frozen into a layout, and everyone inherits all of it.
 1. **A CLI that runs everything.** Great for engineers and for Claude Code. But every answer is a wall of text and ASCII
    tables, and Claude spends tens of thousands of tokens reading rows and typing them back.
 2. **Artifacts and dashboards.** Someone asks Claude for a dashboard, then everyone does. Now there are hundreds, each with
    its own copy of the data and its own answer to "how many orders are late?"
-3. **An MCP App.** The team builds each card once. Claude picks the card and the server fills it with live data. The model
+3. **An MCP App.** The team builds its components once. Claude composes them for each question and the server fills them
+   with live data, so every question gets its own view and there's no dashboard to maintain afterwards. The model
    reads a two-line note instead of every row, everyone sees the same numbers and buttons, and every click runs on your
    server as the signed-in person.
 
@@ -48,6 +55,10 @@ This repo is step 3, built on top of step 1, so you keep the CLI and gain the ca
   (`visibility: ["app"]`), with a single-use token the server minted for this person and this order when it drew the card.
 - **Capabilities first.** Every operation is defined once in `packages/core`. The CLI generates its commands from it and the
   MCP server exposes it to agents, with the same role checks and the same preview-then-confirm for changes.
+
+The preview host (`pnpm --filter @acme/mcp-server preview`) shows the split for every card:
+
+![The Late Orders card next to what the model reads (about 120 tokens) and what the card gets (about 4,400)](docs/media/preview.png)
 
 More in [docs/architecture.md](docs/architecture.md).
 
@@ -82,12 +93,13 @@ Step by step, plus ChatGPT and other hosts: [docs/connect.md](docs/connect.md).
 
 1. **Rename.** Search for `acme` / `Acme` (package names, the server name, `ui://acme/...`, the CLI binary).
 2. **Swap the data.** Implement `Store` (`packages/core/src/store/types.ts`) over your database or API and pass it in
-   `main.ts`, `stdio.ts` and the CLI. Nothing else changes.
+   your runtime entry (`packages/mcp-server/src/node.ts`, `lambda.ts`, …) and the CLI. Nothing else changes.
 3. **Add capabilities.** One file per area in `packages/core/src/capabilities/`, listed in `catalog.ts`. They show up in
    `acme --help` and in `search_capabilities`.
 4. **Add cards** for the questions people ask most: [docs/adding-a-card.md](docs/adding-a-card.md).
 5. **Pick sign-in** (`AUTH_MODE=token` or `oidc`): [docs/auth.md](docs/auth.md).
-6. **Deploy:** [docs/deploy.md](docs/deploy.md). Cloud Run is scripted; any container host works.
+6. **Deploy** anywhere: Docker, Cloud Run, Fly.io, AWS Lambda or ECS, Cloudflare Workers, Rivet, Bun or Deno. See
+   [docs/deploy.md](docs/deploy.md).
 7. **Read [docs/lessons.md](docs/lessons.md)** before you ship: what we learned running this in production.
 
 ## Layout
@@ -97,8 +109,10 @@ packages/
   core/         capabilities, registry, the Store interface and a JSON-file demo store
   cli/          `acme`: commands generated from the registry
   ui/           the card UI (Preact + Vite, one self-contained HTML file) and the view contract (src/view.ts)
-  mcp-server/   Streamable HTTP server, auth, card tools, confirmations; preview/ is a local MCP Apps host
-deploy/         cloudrun.sh
+  mcp-server/   src/app.ts: the server as one fetch(Request) → Response handler (auth, card tools, confirmations)
+                src/node.ts · bun.ts · deno.ts · lambda.ts · cloudflare.ts · stdio.ts: one entry per platform
+                preview/: a local MCP Apps host · scripts/smoke.mjs: test any deployed server
+deploy/         cloudrun.sh, aws/template.yaml (Lambda)      fly.toml · compose.yaml · packages/mcp-server/wrangler.toml
 docs/           architecture, adding a card, auth, deploy, connecting clients, lessons
 ```
 

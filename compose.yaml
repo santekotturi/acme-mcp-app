@@ -1,0 +1,17 @@
+# Docker on any machine: `docker compose up --build`, then http://localhost:8080/mcp.
+# Settings come from .env (copy .env.example). For a server other people use, put https in front (Caddy, a load
+# balancer) and use AUTH_MODE=oidc or token.
+services:
+  mcp:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      PORT: "8080"
+      ACME_DATA_FILE: /data/acme.json
+    volumes:
+      - acme-data:/data
+    restart: unless-stopped
+volumes:
+  acme-data:

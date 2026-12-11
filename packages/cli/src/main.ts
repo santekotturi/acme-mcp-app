@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { CapabilityError, createJsonStore, registry, type AnyCapability, type CapabilityContext, type Principal } from '@acme/core';
+import { createJsonStore } from '@acme/core/json-store';
+import { CapabilityError, registry, type AnyCapability, type CapabilityContext, type Principal } from '@acme/core';
 import { Command, Option } from 'commander';
 import { z } from 'zod';
 

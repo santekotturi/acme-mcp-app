@@ -5,10 +5,14 @@
   "type": "module",
   "exports": {
     "./app.html": "./dist/app.html",
+    "./app-html": {
+      "types": "./src/app-html.d.ts",
+      "default": "./dist/app-html.js"
+    },
     "./view": "./src/view.ts"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node scripts/emit-module.mjs",
     "dev": "vite",
     "check": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"

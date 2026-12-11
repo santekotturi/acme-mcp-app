@@ -1,5 +1,3 @@
-import path from 'node:path';
-
 export type AuthMode = 'none' | 'token' | 'oidc';
 
 export interface Config {
@@ -7,16 +5,15 @@ export interface Config {
   /** The public https origin people add to Claude (without `/mcp`). Undefined when running locally. */
   readonly publicUrl: string | undefined;
   readonly authMode: AuthMode;
-  /** token mode: sha256(token) -> person. */
   readonly apiTokens: ReadonlyArray<{ readonly token: string; readonly email: string; readonly roles: readonly string[] }>;
   readonly oidc: { readonly issuer: string; readonly audience: string; readonly rolesClaim: string; readonly scopes: readonly string[] } | undefined;
   readonly cardSecret: string;
-  readonly dataFile: string;
   readonly allowedOrigins: readonly string[];
   readonly devRoles: readonly string[];
 }
 
-const ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
+/** Platforms where `AUTH_MODE=none` must never run: each sets one of these. */
+const HOSTED_MARKERS = ['K_SERVICE', 'AWS_LAMBDA_FUNCTION_NAME', 'FLY_APP_NAME', 'VERCEL', 'RAILWAY_ENVIRONMENT', 'RENDER', 'RIVET_ENDPOINT'];
 
 const list = (v: string | undefined, sep = ','): string[] =>
   (v ?? '')
@@ -24,12 +21,16 @@ const list = (v: string | undefined, sep = ','): string[] =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+/**
+ * Reads settings from an env object, not from `process.env` directly, because a Cloudflare Worker gets its env as an
+ * argument. No file system, no Node APIs: the same function runs on every platform.
+ */
+export function loadConfig(env: Record<string, string | undefined>): Config {
   const authMode = (env.AUTH_MODE ?? 'none') as AuthMode;
   if (!['none', 'token', 'oidc'].includes(authMode)) throw new Error(`AUTH_MODE must be none, token or oidc (got "${authMode}").`);
 
   const publicUrl = env.PUBLIC_URL?.replace(/\/+$/, '') || undefined;
-  if (authMode === 'none' && (env.K_SERVICE || env.NODE_ENV === 'production')) {
+  if (authMode === 'none' && (env.NODE_ENV === 'production' || HOSTED_MARKERS.some((k) => env[k]))) {
     throw new Error('AUTH_MODE=none has no sign-in, so it only runs on your own machine. Set AUTH_MODE=token or oidc to deploy.');
   }
 
@@ -61,7 +62,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     apiTokens,
     oidc,
     cardSecret,
-    dataFile: env.ACME_DATA_FILE ? path.resolve(ROOT, env.ACME_DATA_FILE) : path.join(ROOT, '.data', 'acme.json'),
     allowedOrigins: list(env.ALLOWED_ORIGINS),
     devRoles: list(env.ACME_DEV_ROLES ?? 'admin'),
   };

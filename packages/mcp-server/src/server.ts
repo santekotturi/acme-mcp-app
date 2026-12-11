@@ -3,17 +3,16 @@ import { VIEW_META_KEY, type AcmeView, type RefundResult } from '@acme/ui/view';
 import { registerAppTool } from '@modelcontextprotocol/ext-apps/server';
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import type { Config } from './config.ts';
-import { holdConfirmation, mintCardToken, spendCardToken, takeConfirmation } from './oneTime.ts';
-import { APP_URI, registerAppUi } from './ui.ts';
+import type { Grants } from './grants.ts';
+import { APP_URI, registerAppUi, type AppUi } from './ui.ts';
 
 export interface ServerDeps {
   readonly principal: Principal;
-  readonly config: Config;
   readonly store: Store;
+  /** Pending confirmations and card-button tokens, in whatever shared store this platform has (`grants.ts`). */
+  readonly grants: Grants;
+  readonly ui: AppUi;
   readonly now?: () => Date;
-  /** Test hook: serve this instead of the built card HTML. */
-  readonly html?: string;
 }
 
 /**
@@ -41,12 +40,12 @@ const fail = (err: unknown): CallToolResult => {
 
 /** A fresh server per request: the deploy is stateless, so any instance can answer any call. */
 export function createAcmeServer(deps: ServerDeps): McpServer {
-  const { principal, config } = deps;
+  const { principal, grants } = deps;
   const now = deps.now ?? (() => new Date());
   const ctx = (via: CapabilityContext['via']): CapabilityContext => ({ principal, store: deps.store, now, via });
 
   const server = new McpServer({ name: 'acme', version: '0.1.0' }, { instructions: INSTRUCTIONS });
-  registerAppUi(server, config, deps.html === undefined ? {} : { html: deps.html });
+  registerAppUi(server, deps.ui);
 
   server.registerTool(
     'whoami',
@@ -81,7 +80,9 @@ export function createAcmeServer(deps: ServerDeps): McpServer {
           kind: 'late_orders',
           data,
           refundTokens: canRefund
-            ? Object.fromEntries(data.orders.map((o) => [o.id, mintCardToken(config.cardSecret, { sub: principal.id, action: 'orders.refund', target: o.id })]))
+            ? Object.fromEntries(
+                await Promise.all(data.orders.map(async (o) => [o.id, await grants.mintCardToken({ sub: principal.id, action: 'orders.refund', target: o.id })])),
+              )
             : {},
         };
         const top = data.byWarehouse.slice(0, 3).map((w) => `${w.warehouse} ${w.count}`).join(', ');
@@ -114,7 +115,7 @@ export function createAcmeServer(deps: ServerDeps): McpServer {
       _meta: { ui: { resourceUri: APP_URI, visibility: ['app'] } },
     },
     async ({ orderId, token }): Promise<CallToolResult> => {
-      const spent = spendCardToken(config.cardSecret, token, { sub: principal.id, action: 'orders.refund', target: orderId });
+      const spent = await grants.spendCardToken(token, { sub: principal.id, action: 'orders.refund', target: orderId });
       if (!spent.ok) return text(`This button has expired (${spent.reason}). Ask for the card again.`, { isError: true });
       try {
         // The click is the confirmation: one server call does the whole thing.
@@ -159,7 +160,7 @@ export function createAcmeServer(deps: ServerDeps): McpServer {
       try {
         const r = await registry.invoke(ctx('agent'), name, input);
         if (r.status === 'needs_confirmation') {
-          const confirmationId = holdConfirmation({ principalId: principal.id, name, input: r.input, preview: r.preview });
+          const confirmationId = await grants.holdConfirmation({ principalId: principal.id, name, input: r.input, preview: r.preview });
           return text(`Needs the person's OK. Show them this and ask: "${r.preview}" If they agree, call confirm_capability with confirmationId ${confirmationId}.`, {
             structuredContent: { status: r.status, preview: r.preview, confirmationId },
           });
@@ -180,7 +181,7 @@ export function createAcmeServer(deps: ServerDeps): McpServer {
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     },
     async ({ confirmationId }) => {
-      const p = takeConfirmation(confirmationId, principal.id);
+      const p = await grants.takeConfirmation(confirmationId, principal.id);
       if (!p) return text('That confirmation has expired or was already used. Run the capability again.', { isError: true });
       try {
         const r = await registry.invoke(ctx('agent'), p.name, p.input, { confirmed: true });

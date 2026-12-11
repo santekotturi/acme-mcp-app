@@ -26,4 +26,4 @@ EXPOSE 8080
 ENV PORT=8080
 # tsx runs the TypeScript directly (no compile step); it resolves from the server's own package.
 WORKDIR /app/packages/mcp-server
-CMD ["node", "--import", "tsx", "src/main.ts"]
+CMD ["node", "--import", "tsx", "src/node.ts"]

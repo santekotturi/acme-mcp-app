@@ -1,0 +1,22 @@
+{
+  "name": "acme-video",
+  "private": true,
+  "description": "The README's story video, in Remotion. Not part of the app's workspace.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Story out/acme-demo.mp4 --crf 18",
+    "still": "remotion still src/index.ts Story out/still.png --frame=2070",
+    "still:brand": "remotion still src/index.ts BrandSheet out/brand-sheet.png"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.542",
+    "@remotion/google-fonts": "4.0.542",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.542"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "typescript": "^5.9.3"
+  }
+}
