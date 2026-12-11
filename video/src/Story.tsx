@@ -430,7 +430,7 @@ const SprawlScene: React.FC = () => {
   const art = {x: interpolate(shrink, [0, 1], [560, 100]), y: interpolate(shrink, [0, 1], [270, 250]), w: interpolate(shrink, [0, 1], [800, 164]), h: interpolate(shrink, [0, 1], [560, 118])};
   return (
     <AbsoluteFill>
-      <Header kicker="2025 – 2026 · early AI" title="Then you asked for dashboards. Everyone did." />
+      <Header kicker="2025 – 2026 · early AI" title="Then you asked for artifacts. Everyone did." />
       {/* the grid */}
       <div style={{position: 'absolute', left: 100, top: 250, width: 1720, display: 'grid', gridTemplateColumns: 'repeat(10, 164px)', gap: 10, opacity: dim}}>
         {Array.from({length: 50}).map((_, i) => {
@@ -470,7 +470,7 @@ const SprawlScene: React.FC = () => {
       </div>
       <div style={{position: 'absolute', right: 100, top: 128, textAlign: 'right', opacity: t(f, 100, 112)}}>
         <div style={{fontSize: 72, fontWeight: 600, color: C.text, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.04em', lineHeight: 1}}>{num(t(f, 100, 196, 1, 1284, Easing.in(Easing.quad)))}</div>
-        <div style={{fontSize: 17, color: C.dim}}>dashboards</div>
+        <div style={{fontSize: 17, color: C.dim}}>artifacts</div>
       </div>
       {BIG.map((b, i) => {
         const s = pop(f, 204 + i * 9, fps);
@@ -844,7 +844,7 @@ const RecapScene: React.FC = () => {
   const {fps} = useVideoConfig();
   const cols = [
     {era: 'Pre-AI', title: 'Internal tools', points: ['A page for every feature', 'Everyone inherits the cruft', 'New question → new page'], tone: C.dim},
-    {era: '2025 – 2026', title: 'CLIs + artifacts', points: ['Walls of text, ~38k tokens an answer', '1,284 frozen dashboards', 'Three answers to one question'], tone: C.dim},
+    {era: '2025 – 2026', title: 'CLIs + artifacts', points: ['Walls of text, ~38k tokens an answer', '1,284 frozen artifacts', 'Three answers to one question'], tone: C.dim},
     {era: '2027', title: 'MCP Apps', points: ['One component library, reviewed once', 'Composed per question, with live data', 'Every click runs on your server, as you'], tone: C.accentSoft},
   ];
   return (
