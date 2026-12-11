@@ -281,13 +281,13 @@ const AdminScene: React.FC = () => {
 const FrozenScene: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const words = 'A dashboard is a question someone asked once.'.split(' ');
+  const words = 'An internal dashboard becomes a series of questions someone asked once.'.split(' ');
   const asks = ['Only Reno?', 'Why are they stuck?', 'Versus last week?'];
   return (
     <AbsoluteFill style={{alignItems: 'center'}}>
-      <div style={{position: 'absolute', top: 210, width: '100%', textAlign: 'center', fontSize: 64, fontWeight: 600, letterSpacing: '-0.04em'}}>
+      <div style={{position: 'absolute', top: 180, left: 230, right: 230, textAlign: 'center', fontSize: 66, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1.15}}>
         {words.map((w, i) => (
-          <span key={i} style={{display: 'inline-block', marginRight: 18, opacity: t(f, 4 + i * 3, 16 + i * 3), transform: `translateY(${t(f, 4 + i * 3, 16 + i * 3, 18, 0)}px)`, ...GRAD}}>
+          <span key={i} style={{display: 'inline-block', marginRight: 18, opacity: t(f, 4 + i * 3, 16 + i * 3), transform: `translateY(${t(f, 4 + i * 3, 16 + i * 3, 18, 0)}px)`, color: i >= 7 ? hue.accentSoft : C.text}}>
             {w}
           </span>
         ))}

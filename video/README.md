@@ -11,7 +11,7 @@ pnpm render        # → out/acme-demo.mp4 (1080p, about 97 s)
 ```
 
 The scenes are listed at the bottom of `Story.tsx` (`SCENES`) with their lengths in frames (30 per second):
-the hook ("running a startup has always been hard…"), the pre-AI admin dashboard, "a dashboard is a question someone asked once", the CLI, artifact sprawl,
+the hook ("running a startup has always been hard…"), the pre-AI admin dashboard, "an internal dashboard becomes a series of questions someone asked once", the CLI, artifact sprawl,
 "not generated, composed", the conversation that builds the dashboard, the timeline recap, and the end card.
 
 Make it yours: rename ACME, swap the orders for your own domain, and change the components in the 2027 scene to the ones
