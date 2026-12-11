@@ -198,8 +198,23 @@ const AdminScene: React.FC = () => {
   const focus = t(f, 236, 256);
   return (
     <AbsoluteFill>
-      <Header kicker="Pre-AI" title="You built internal tools for everything" />
-      <Win x={100} y={236} w={1720} h={730} title="admin.acme.internal / Orders (v3)">
+      {/* the story is the text; the dashboard is only the picture of it */}
+      <div style={{position: 'absolute', left: 100, top: 230, width: 720}}>
+        <div style={{fontSize: 22, fontWeight: 600, letterSpacing: '0.14em', color: C.accentSoft, opacity: t(f, 2, 14)}}>BEFORE AI</div>
+        <div style={{fontSize: 70, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1.08, marginTop: 14, opacity: t(f, 4, 20), transform: `translateY(${t(f, 4, 20, 16, 0)}px)`, ...GRAD}}>
+          You built an internal tool for everything.
+        </div>
+        <div style={{fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em', marginTop: 40, color: C.text, opacity: t(f, 80, 96)}}>
+          147 pages. <span style={{color: C.red}}>23</span> <span style={{color: C.dim, fontWeight: 500}}>used last month.</span>
+        </div>
+        <div style={{fontSize: 32, color: C.sub, marginTop: 18, lineHeight: 1.3, opacity: t(f, 120, 136)}}>Nothing ever gets removed. Every new hire inherits all of it.</div>
+        <div style={{marginTop: 40, fontSize: 34, fontWeight: 500, lineHeight: 1.3, color: C.text, background: C.panel2, border: `1px solid ${C.line2}`, borderLeft: `4px solid ${C.accent}`, borderRadius: 14, padding: '20px 26px', opacity: t(f, 250, 264), transform: `translateY(${t(f, 250, 266, 16, 0)}px)`}}>
+          “I just need the late orders. Which of the three ‘late’ pages is right?”
+          <div style={{fontSize: 22, color: C.dim, marginTop: 8, fontWeight: 400}}>a new hire, week one</div>
+        </div>
+      </div>
+      <div style={{position: 'absolute', left: 900, top: 340, width: 1720, height: 730, transform: 'scale(0.535)', transformOrigin: '0 0', opacity: t(f, 6, 20)}}>
+      <Win x={0} y={0} w={1720} h={730} title="admin.acme.internal / Orders (v3)">
         <div style={{display: 'flex', height: '100%', fontFamily: SANS}}>
           {/* sidebar */}
           <div style={{width: 300, borderRight: `1px solid ${C.line}`, background: '#0E0F11', overflow: 'hidden', position: 'relative'}}>
@@ -253,23 +268,10 @@ const AdminScene: React.FC = () => {
             </div>
             {/* the moment: you only needed one thing */}
             <div style={{position: 'absolute', left: 0, right: 0, top: 220, bottom: 0, background: `rgba(8,9,10,${0.7 * focus})`, pointerEvents: 'none'}} />
-            {f >= 236 ? (
-              <div style={{position: 'absolute', left: 120, top: 260, zIndex: 3, display: 'flex', gap: 12, alignItems: 'center', opacity: t(f, 250, 264)}}>
-                <div style={{fontSize: 28, fontWeight: 500, color: C.text, background: C.panel2, border: `1px solid ${C.line2}`, borderRadius: 14, padding: '16px 22px', boxShadow: '0 20px 60px rgba(0,0,0,0.6)'}}>
-                  New hire: “I just need the late orders… which of the three ‘late’ pages is right?”
-                </div>
-              </div>
-            ) : null}
           </div>
         </div>
       </Win>
-      <div style={{position: 'absolute', right: 100, top: 150, textAlign: 'right', opacity: t(f, 90, 106)}}>
-        <div style={{fontSize: 46, fontWeight: 600, letterSpacing: '-0.03em', color: C.text}}>147 pages</div>
-        <div style={{fontSize: 20, color: C.dim}}>
-          used last month: <span style={{color: C.red, fontWeight: 600}}>23</span>
-        </div>
       </div>
-      <Caption at={120}>Every feature ever shipped got a page. Nothing was removed. Everyone inherits all of it.</Caption>
     </AbsoluteFill>
   );
 };
