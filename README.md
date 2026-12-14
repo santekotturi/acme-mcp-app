@@ -51,11 +51,11 @@ See [architecture](docs/architecture.md), [lessons](docs/lessons.md) and [the or
 
 ## Walkthrough
 
-<a href="docs/media/acme-demo.mp4"><img src="docs/media/acme-demo.gif" width="800" alt="A timeline: pre-AI admin dashboards, then CLIs and frozen artifact dashboards, then an MCP App where the conversation composes live views from a component library"></a>
+[![Claude opens the Q3 sales report, drills into West by city and compares sales with last year](docs/media/internal-tools.gif)](docs/media/internal-tools.mp4?raw=1)
 
-<sub>60 seconds of highlights. The [full video (106 s)](docs/media/acme-demo.mp4) walks the timeline: pre-AI internal tools,
-2025–26 CLIs and artifacts, 2027 MCP Apps. Its token counts are illustrative; the preview host shows your real ones.
-Source and re-render steps: [video/](video/).</sub>
+[Watch the full 94-second tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
+
+The animation shows how the same sales calculation powers `acme sales regions` and an interactive report in Claude. Try it with `pnpm demo` and select **West** to explore the sample data.
 
 ## Development
 

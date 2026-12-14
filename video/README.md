@@ -2,7 +2,7 @@
 
 Two editable [Remotion](https://www.remotion.dev) cuts share this project. Both use animated React components.
 
-## Tutorial
+## README tutorial
 
 `Tutorial` is a 94-second concept walkthrough. The dashboards, Claude Code session, regional sales commands
 and Claude side panel are animations with illustrative Q3 sales data. The starter includes the sales ranking and West drill-down alongside the late-orders card.
@@ -11,8 +11,12 @@ The conflicting artifact totals are intentional. The tutorial then uses a single
 ```bash
 cd video
 pnpm install --ignore-workspace
-pnpm render:tutorial   # builds the score and renders out/internal-tools.mp4
+pnpm render:readme     # builds the score, renders Tutorial and refreshes both README assets
 ```
+
+The README uses [the 94-second MP4](../docs/media/internal-tools.mp4?raw=1) and a [17-second preview](../docs/media/internal-tools.gif) of the Claude interaction. The export needs FFmpeg and ffprobe. Commit both files together after updating the video.
+
+To export only the master, run `pnpm render:tutorial`. To regenerate the README files from an existing master, run `bash scripts/readme-media.sh out/internal-tools.mp4` from this directory. Adjust the frame count and preview timestamps in the script if the tutorial timing changes.
 
 For Studio, run `pnpm score` once before `pnpm studio`, then select `Tutorial`. The score script synthesizes
 the stereo music and sound effects locally in `public/tutorial.wav`. Regenerate the track after changing cues.
@@ -28,7 +32,7 @@ the stereo music and sound effects locally in `public/tutorial.wav`. Regenerate 
 
 ## Original timeline
 
-The video at the top of the main README uses the `Story` composition in `src/Story.tsx`.
+The earlier cut remains available as the `Story` composition in `src/Story.tsx`. Rendering it leaves the README assets unchanged.
 
 ```bash
 cd video
@@ -58,5 +62,3 @@ The look is a kit you can reuse for any video, not something baked into this sto
 Rules of thumb: one plate per scene, on the thing you want people to look at. Old or bad things stay grey (the pre-AI
 admin has no plate on purpose). The plate gradient also fills the one line of text per scene that should glow
 (`plateText`).
-
-To refresh the README's GIF from a new render (needs ffmpeg), see the command in `scripts/readme-gif.sh`.

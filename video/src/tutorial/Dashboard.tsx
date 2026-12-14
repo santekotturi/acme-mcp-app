@@ -107,7 +107,7 @@ export function Plot({i, w, h, t = 0}: {i: number; w: number; h: number; t?: num
 
 // Every page is part of the same imaginary admin. Menu order, navigation,
 // active page, chart and table all stay visible as a new window arrives.
-export function Dashboard({i}: {i: number}) {
+export function Dashboard({i, viewCount = pages.length}: {i: number; viewCount?: number}) {
   const [name, amount, field, dimension, ...rows] = pages[i],
     color = colors[i];
   const values = [
@@ -156,7 +156,7 @@ export function Dashboard({i}: {i: number}) {
           <Bars size={24} />
           Operations
         </div>
-        {pages.map(([v], j) => (
+        {pages.slice(0, viewCount).map(([v], j) => (
           <div
             key={v}
             style={{

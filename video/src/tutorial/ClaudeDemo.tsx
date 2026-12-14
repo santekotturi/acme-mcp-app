@@ -19,14 +19,13 @@ import {
   type,
   useSeconds,
 } from './Design';
-import {cities, regions, money, west, growth, lastYear, total} from './sales';
+import {cities, regions, money, west, growth, lastYear, total, followUp} from './sales';
 
 const clay = '#cd6846';
 const edge = '#deddd7';
 const muted = '#696966';
 const book = 'Georgia, "Times New Roman", serif';
 const question = 'Which region led Q3 sales?';
-const followUp = 'How much did the West grow?';
 const width = 1760,
   height = 790,
   rail = 86,

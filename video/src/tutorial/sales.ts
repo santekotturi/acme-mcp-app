@@ -17,3 +17,4 @@ export const total = regions.reduce((sum, [, sales]) => sum + sales, 0);
 export const lastYear = 400;
 export const growth = ((west / lastYear - 1) * 100).toFixed(1) + '%';
 export const money = (k: number) => '$' + k + 'k';
+export const followUp = 'How much did the West grow YoY?';

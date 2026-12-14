@@ -23,6 +23,7 @@ import {
   type,
 } from './Design';
 import {Dashboard, Artifact} from './Dashboard';
+import {followUp} from './sales';
 
 // A scatter of competing admin windows, already in disarray on the poster frame.
 const pile = [
@@ -142,39 +143,76 @@ export function Hook() {
   );
 }
 
+// Requests arrive faster and faster. The last one waits until the Claude demo.
+const requests = [
+  {at: 0, text: 'How much did we sell?'},
+  {at: 1.2, text: 'How much did we refund?'},
+  {at: 2.2, text: 'And partial refunds?'},
+  {at: 3, text: 'Which orders ran late?'},
+  {at: 3.65, text: 'Which went missing?'},
+  {at: 4.5, text: followUp},
+];
+const views = requests.slice(0, -1);
+
 export function Bloat() {
-  const s = useSeconds(),
-    pull = glide(s, 2.77, 3.77);
+  const s = useSeconds();
+  const pull = glide(s, 0.85, 3.7);
+  const change = glide(s, 2.35, 0.32);
+  const active = requests.filter(({at}) => s >= at).length - 1;
+  const waiting = active === views.length;
+  const request = requests[active];
   return (
     <Stage grid>
       <Header name="Before AI" />
-      <div style={{...pos(128, 265), ...title(95), transform: `scale(${1 - 0.06 * pull})`, transformOrigin: 'left'}}>
-        One question.
-        <br />
-        <span style={{...italic, fontSize: 133}}>One page.</span>
-        <div style={{...title(55), lineHeight: 1.14, marginTop: 82, ...lift(s, 1.75)}}>The questions stack.</div>
-        <div style={{...title(55), lineHeight: 1.14, ...lift(s, 3.61), color: '#dc400c'}}>The dashboards bloat.</div>
+      <div style={{...pos(112, 340), ...title(92), opacity: 1 - change, transform: `translateY(${-80 * change}px)`}}>
+        We built a view
+        <div style={{...italic, fontSize: 114}}>for every question.</div>
       </div>
-      {[0, 1, 2, 3, 4].map((i) => {
-        const start = i * 1.2;
-        const on = i ? ease(s, start, 0.59) : 1;
-        const depth = Math.max(
-          0,
-          [1, 2, 3, 4].slice(i).reduce((z, n) => z + glide(s, n * 1.2, 0.49), 0),
-        );
+      <div style={{...pos(112, 265), ...title(86), opacity: change, transform: `translateY(${65 * (1 - change)}px)`}}>
+        The questions
+        <br />
+        changed faster
+        <div style={{...italic, fontSize: 109}}>than the dashboard.</div>
+        <div style={{...title(56), marginTop: 70, ...lift(s, 4.12, 32), color: '#d73e0a'}}>The old views piled up.</div>
+      </div>
+      {views.map(({at}, i) => {
+        const on = i ? ease(s, at + 0.08, 0.46) : 1;
+        const depth = views.slice(i + 1).reduce((z, next) => z + glide(s, next.at + 0.08, 0.4), 0);
         return (
           <div
             key={i}
             style={{
-              ...pos(910, 237, 860, 570),
+              ...pos(925, 191, 860, 570),
               opacity: on,
-              transform: `translate(${90 * pull - depth * 65 + 740 * (1 - on)}px,${83 * pull - depth * 59 - 126 * (1 - on)}px) rotate(${5 * (1 - on) - depth * 1.6}deg) scale(${1.02 - 0.16 * pull + 0.04 * Math.sin(s * 1.3) - 0.028 * depth})`,
+              transform: `translate(${83 * pull - depth * 50 + 670 * (1 - on)}px,${87 * pull - depth * 54 - 126 * (1 - on)}px) rotate(${5 * (1 - on) - depth * 1.3}deg) scale(${1 - 0.19 * pull - 0.018 * depth})`,
             }}
           >
-            <Dashboard i={i} />
+            <Dashboard i={i} viewCount={i + 1} />
           </div>
         );
       })}
+      <div
+        style={{
+          ...pos(905, 808, 900, 114),
+          ...row,
+          justifyContent: 'space-between',
+          padding: '0 32px',
+          background: ink,
+          color: paper,
+          borderRadius: 19,
+          boxShadow: '0 18px 35px -15px #15161755',
+          transform: `scale(${1 + 0.035 * Math.sin(Math.PI * glide(s, 4.5, 0.42))})`,
+        }}
+      >
+        <span style={{...title(39), letterSpacing: '-.036em', ...lift(s, request.at - 0.03, 22)}}>{request.text}</span>
+        <span style={{...row, ...label, gap: 12, color: waiting ? '#ff8655' : mint, ...lift(s, request.at + 0.17, 12)}}>
+          <svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <circle cx="16" cy="16" r="13" />
+            <path d={waiting ? 'M16 7v10l6 3' : 'M9 16l5 5 9-10'} />
+          </svg>
+          {waiting ? 'IN BACKLOG' : 'VIEW ADDED'}
+        </span>
+      </div>
     </Stage>
   );
 }
