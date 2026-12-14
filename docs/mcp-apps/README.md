@@ -6,7 +6,7 @@ The files under [upstream](upstream/) come from the Model Context Protocol proje
 
 ## Follow one question through the code
 
-Ask “Which region led Q3 sales?” The sample answer is **West, $482,000**. Select **Growth** to see the change from $400,000 to $482,000, or **20.5%**. The video illustrates this comparison as a follow-up in chat.
+Ask “Which region led Q3 sales?” The sample answer is **West, $482,000**. Select **CEO · Growth** to see the change from $400,000 to $482,000, or **20.5%**. Use **CEO · What if?** for the interactive scenario from the film, or **Sales ops · Attention** to explore Portland and draft sample follow-ups.
 
 | Step | Where to look | What to check |
 | --- | --- | --- |

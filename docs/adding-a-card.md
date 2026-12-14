@@ -12,17 +12,29 @@ Run `pnpm demo` and choose **Mix views**. It calls `sales_regions` with `{"focus
 pnpm acme sales regions --focus growth
 pnpm acme sales regions --focus cities
 pnpm acme sales regions --focus growth --include table --json
+pnpm acme sales regions --focus scenario --blocks insight,simulator,table --json
+pnpm acme sales regions --focus attention --blocks heatmap,customers --json
 ```
 
 | Question | Focus | Default blocks |
 | --- | --- | --- |
-| Which region led Q3 sales? | `regions` | Metrics and regional ranking |
+| Which region led Q3 sales? | `regions` | Metrics, map and regional ranking |
 | How much did the West grow year over year? | `growth` | Metrics and monthly trend |
-| Which cities drove West growth? | `cities` | Contribution bar, city table and summary |
+| Which cities drove West growth? | `cities` | West map, contribution bar, city table and summary |
+| What if San Francisco stops growing? | `scenario` | Adjustable scenario, chart and board note |
+| Which cities need attention? | `attention` | Monthly heatmap with expandable city details |
+| Which Portland accounts haven’t reordered? | `accounts` | Selectable customers ranked by previous order value |
+| Can I review follow-ups for the top five? | `drafts` | Editable drafts and local approval |
+
+Use **Compose a view** in the preview to try a new combination. The same request over MCP can pass `{"focus":"scenario","blocks":["insight","simulator","table"]}`. The optional `blocks` list replaces the default layout for that focus with one to six names. The [shared catalog](../packages/core/src/salesModel.ts) defines the available names. Add a block to the catalog, implement its renderer and test it in [Sales.test.tsx](../packages/ui/test/Sales.test.tsx). The browser renders only registered components. The tool supplies data and component names.
 
 The [sales capability](../packages/core/src/capabilities/sales.ts) limits `include` to one additional block, skips duplicates and derives a short answer for the model. The [sales view](../packages/ui/src/cards/Sales.tsx) maps block names to components. Each city reuses the metrics and trend with a different series. Switching tabs and going back use the current result. The [runtime](../packages/ui/src/main.tsx) shows a loading state while it waits for a tool result. Expanding requests fullscreen when the host offers it. Hosts decide the layout, and exploration works inline too.
 
-For your own domain, start with the [generic report](customize.md). If you need composition, define a small enum of supported questions and blocks, validate each input, and map those names to trusted components. Keep the data scoped to the signed-in person before returning it. The CEO and sales ops labels illustrate questions. Both examples use the same sales permission. Never let a requested view or job title grant access. The sample uses thousands of USD in the chart snapshot and dollars in the generic report rows.
+The simulator replaces San Francisco’s current monthly sales with last year’s sales multiplied by the slider growth factor. Other cities stay fixed. At 0%, San Francisco goes from $186k to $140k. The West changes from $482k to $436k against a $400k prior year. The map is schematic. The demo stores a single board scenario and each edited draft in the mounted card. Reloading or opening a fresh card resets them. The local approval marks the selected versions of those drafts as reviewed. Editing an approved draft invalidates its approval. It never calls an email service.
+
+For a real save or send, use a separate change capability with server-side authorization, preview, single-use confirmation, audit and deduplication. Never treat a local approval flag as permission to send. The demo’s sales snapshot includes synthetic contacts for every sales view. For company data, return only the fields authorized for the person and needed for that view.
+
+For your own domain, start with the [generic report](customize.md). If you need composition, define a small enum of supported questions and blocks, validate each input, and map those names to trusted components. Keep the data scoped to the signed-in person before returning it. The CEO and sales ops labels illustrate questions. Both examples use the same sales permission. Never let a requested view or job title grant access. Charts use thousands of USD. Account orders and generic report rows use dollars.
 
 ## Build a new card
 

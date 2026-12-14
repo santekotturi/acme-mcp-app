@@ -1,79 +1,79 @@
 import React from 'react';
-import {Bars, center, ease, ink, label, pop, pos, row, title} from './Design';
-import {markets, money, months, regions, share, topGain, total, westSeries} from './sales';
+import {Bars, center, ease, glide, ink, label, lift, mint, pop, pos, row, title, type} from './Design';
+import {
+  accounts,
+  cityPins,
+  followup,
+  growth,
+  markets,
+  money,
+  navigation,
+  projectWest,
+  regions,
+  salesSnapshot,
+  share,
+  territories,
+  total,
+  west,
+  westSeries,
+} from './sales';
 
-const green = '#007f63',
-  dim = '#62646c',
-  border = '2px solid #e8e7e4';
-const colors = [pop, '#5459db', '#198f85', '#b5bbc9'];
-const card = {
-  background: 'white',
-  borderRadius: 21,
-  border,
-  color: ink,
-  overflow: 'hidden',
-  boxSizing: 'border-box',
-} as const;
-const text = (size: number) => ({...title(size), letterSpacing: '-.032em'});
+const line = '#e4e5e6',
+  muted = '#64676c',
+  green = '#00785e',
+  night = '#122629',
+  colors = [pop, '#6764d7', '#18a58c', '#a8b6c7'];
 export const panelW = 954;
-export type Page = 'Regions' | 'Growth' | 'Cities' | 'San Francisco';
-
-export function Ring({time, size = 152}: {time: number; size?: number}) {
-  let start = 0;
-  return (
-    <div style={{...center, width: size, height: size, position: 'relative'}}>
-      <svg width={size} height={size} viewBox="0 0 160 160" style={pos(0, 0)}>
-        {regions.map(([name, value], i) => {
-          const offset = start;
-          start += value / total;
-          return (
-            <circle
-              key={name}
-              cx="80"
-              cy="80"
-              r="65"
-              fill="none"
-              transform="rotate(-90 80 80)"
-              stroke={colors[i]}
-              strokeWidth={i === 0 ? 27 : 20}
-              pathLength={1}
-              strokeDasharray={`${(value / total - 0.009) * ease(time, i * 0.085, 0.68)} 1`}
-              strokeDashoffset={-offset}
-            />
-          );
-        })}
-      </svg>
-      <div style={{...title(size * 0.177)}}>{((westSeries.value / total) * 100).toFixed(1)}%</div>
-    </div>
-  );
-}
+const card = {borderRadius: 20, background: 'white', boxShadow: 'inset 0 0 0 2px ' + line, overflow: 'hidden'};
+const text = (size: number) => ({...title(size), letterSpacing: '-.035em'});
+const tag = {...label, fontSize: 21, letterSpacing: '.01em'};
+const bar = {...row, justifyContent: 'space-between'} as const;
+const dollars = (v: number) => '$' + v.toLocaleString('en-US', {maximumFractionDigits: 1}) + 'k';
+const millions = '$' + (total / 1000).toFixed(2) + 'M';
+const sf = markets[0];
+const actual = projectWest(salesSnapshot, 0);
+export const rateAt = (t: number) => Math.round(33 * (1 - glide(t, 15, 2.35)));
+export const railX = (rate: number) => 40 + ((rate + 20) * 798) / 70;
 export function Inline({t}: {t: number}) {
   return (
-    <div style={{...card, ...row, padding: '0 36px', gap: 32, height: 212, boxShadow: '0 8px 24px #14141409'}}>
-      <Ring time={t} />
+    <div style={{...pos(0, 0, 1120, 204), ...card, ...row, gap: 46, padding: '0 46px'}}>
       <div>
-        <div style={{...text(26), color: dim}}>West · Q3 leader</div>
-        <div style={{...title(68), marginTop: 8}}>{money(westSeries.value)}</div>
+        <div style={{...tag, color: muted}}>Q3 NET SALES</div>
+        <div style={{...title(71), marginTop: 10}}>{millions}</div>
       </div>
-      <div style={{marginLeft: 'auto', display: 'grid', gap: 12}}>
-        {regions.map(([name, value], i) => (
-          <div key={name} style={{...row, gap: 12, ...text(22)}}>
-            <span style={{background: colors[i], width: 13, height: 13, borderRadius: 4}} />
-            {name}
-            <span style={{marginLeft: 'auto', paddingLeft: 20}}>{money(value)}</span>
-          </div>
+      <svg width="208" height="104" viewBox="0 0 208 104">
+        <path d="M4 92 L102 58 L203 8V104H4Z" fill="#ddf5eb" opacity={ease(t)} />
+        <path
+          d="M4 92 L102 58 L203 8"
+          stroke={green}
+          strokeWidth="6"
+          fill="none"
+          pathLength="1"
+          strokeDasharray="1"
+          strokeDashoffset={1 - ease(t, 0.03, 0.85)}
+        />
+        {[
+          [4, 92],
+          [102, 58],
+          [203, 8],
+        ].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={5 * ease(t, 0.16 * i)} fill={green} />
         ))}
+      </svg>
+      <div>
+        <div style={{...tag, color: muted}}>WEST · {money(west)}</div>
+        <div style={{...text(44), color: green, marginTop: 14}}>+{growth} YoY</div>
       </div>
       <div
         style={{
-          ...row,
-          ...text(26),
-          padding: '18px 24px',
-          borderRadius: 14,
-          color: 'white',
+          marginLeft: 'auto',
+          ...center,
+          ...text(32),
+          borderRadius: 15,
           background: ink,
-          gap: 16,
-          marginLeft: 20,
+          color: 'white',
+          width: 201,
+          height: 77,
         }}
       >
         Explore ↗
@@ -81,354 +81,606 @@ export function Inline({t}: {t: number}) {
     </div>
   );
 }
-export function Metric({
-  name,
-  value,
-  sub,
-  accent = false,
-}: {
-  name: string;
-  value: string;
-  sub: string;
-  accent?: boolean;
-}) {
+export function Metric({name, value, dark = false}: {name: string; value: string; dark?: boolean}) {
   return (
     <div
       style={{
         ...card,
-        background: accent ? '#172324' : '#f7f7f6',
-        color: accent ? 'white' : ink,
-        border: 'none',
-        height: '100%',
-        padding: '19px 24px',
+        width: 282,
+        height: 122,
+        background: dark ? night : '#f6f7f8',
+        boxShadow: 'none',
+        padding: '18px 23px',
       }}
     >
-      <div style={{...text(23), fontWeight: 500, color: accent ? '#dce6df' : dim}}>{name}</div>
-      <div style={{...title(48), margin: '8px 0', color: accent ? '#89f4c2' : ink}}>{value}</div>
-      <div style={{fontSize: 21, letterSpacing: '-.025em', color: accent ? '#c5d4cd' : dim}}>{sub}</div>
+      <div style={{color: dark ? '#cee2da' : muted, fontSize: 24, letterSpacing: '-.025em'}}>{name}</div>
+      <div style={{...text(46), color: dark ? mint : ink, marginTop: 6}}>{value}</div>
     </div>
   );
 }
-export function Trend({time, series = westSeries}: {time: number; series?: typeof westSeries}) {
-  const max = Math.max(...series.current, ...series.prior) * 1.08;
-  const base = Math.min(...series.current, ...series.prior) * 0.86;
-  const y = (v: number) => 196 - (168 * (v - base)) / (max - base);
-  const xs = [67, 402, 737];
-  const p = ease(time, 0, 1.24);
+export function Territory({zoom = 0, t = 2}: {zoom?: number; t?: number}) {
   return (
-    <div style={{...card, width: '100%', height: '100%', padding: '21px 26px'}}>
-      <div style={{...row, ...text(27), gap: 22}}>
-        Monthly net sales
-        {['2025', '2026'].map((name, i) => (
-          <span key={name} style={{...row, gap: 10, fontSize: 21, marginLeft: i ? '0' : 'auto', color: dim}}>
-            <i style={{width: 28, height: 6, borderRadius: 5, background: i ? pop : '#969fba'}} />
-            {name}
-          </span>
+    <svg width="100%" height="100%" viewBox="0 0 500 300">
+      <g transform={'translate(' + zoom * 85 + ' ' + (8 - zoom * 8) + ') scale(' + (1 + zoom * 0.51) + ')'}>
+        {territories.map((d, i) => (
+          <path
+            key={i}
+            d={d}
+            fill={colors[i]}
+            stroke="white"
+            strokeWidth={3}
+            strokeLinejoin="round"
+            opacity={ease(t, i * 0.08) * (1 - zoom * (i ? 0.96 : 0.8))}
+          />
         ))}
-      </div>
-      <svg viewBox="0 0 810 237" width="100%" height="245" style={{marginTop: 12, overflow: 'visible'}}>
-        {[46, 112, 178].map((v) => (
-          <path key={v} d={`M0 ${v}H810`} stroke="#dcdfe4" strokeDasharray="6 7" fill="none" />
-        ))}
-        {[series.prior, series.current].map((vals, i) => {
-          const color = i ? pop : '#969fba';
-          const yy = vals.map(y);
-          const path = `M67 ${yy[0]} C220 ${yy[0]} 260 ${yy[1]} 402 ${yy[1]} S595 ${yy[2]} 737 ${yy[2]}`;
+        <g opacity={1 - zoom}>
+          <circle cx="95" cy="88" r={15 + 7 * Math.sin(t * 4)} fill="white" opacity=".4" />
+          <circle cx="95" cy="88" r="7" fill="white" />
+          <text x="95" y="129" textAnchor="middle" fontSize="24" fontWeight="650">
+            West
+          </text>
+        </g>
+        {markets.map((m, i) => {
+          const [x, y] = cityPins[m.label];
           return (
-            <g key={i}>
-              {i === 1 &&
-                Array.from({length: 65}, (_, j) => {
-                  const f = j / 32,
-                    a = Math.min(Math.floor(f), 1),
-                    k = f - a;
-                  const h = yy[a] + (yy[a + 1] - yy[a]) * k * k * (3 - 2 * k);
-                  return (
-                    <path
-                      key={j}
-                      d={`M${67 + 335 * f} ${h}V196`}
-                      stroke="#ffd5bd"
-                      strokeWidth="4"
-                      opacity={f <= 2 * p ? 0.85 : 0}
-                    />
-                  );
-                })}
-              <path
-                d={path}
-                fill="none"
-                stroke={color}
-                strokeWidth={i ? 7 : 4}
-                strokeLinecap="round"
-                pathLength={1}
-                strokeDasharray={`${p} 1`}
+            <g key={i} opacity={zoom}>
+              <circle
+                cx={x}
+                cy={y}
+                r={Math.sqrt(m.value) * 0.83}
+                fill={colors[i]}
+                stroke="white"
+                strokeWidth={2}
               />
-              {vals.map((v, j) => (
-                <g key={j} opacity={ease(time, j * 0.22, 0.3)}>
-                  <circle cx={xs[j]} cy={yy[j]} r={i ? 9 : 7} fill={color} stroke="white" strokeWidth={3} />
-                  {i === 1 && (
-                    <text x={xs[j]} y={yy[j] - 18} fill={ink} fontSize="24" fontWeight="600" textAnchor="middle">
-                      {money(v)}
-                    </text>
-                  )}
-                </g>
-              ))}
+              <text x={x + 16} y={y + 4} fontWeight="600" fontSize={13} letterSpacing="-.4">
+                {m.label}
+              </text>
             </g>
           );
         })}
-        {months.map((name, i) => (
-          <text key={name} x={xs[i]} y={230} fontSize="22" textAnchor="middle" fill={dim}>
-            {name}
+      </g>
+    </svg>
+  );
+}
+function Geo({t}: {t: number}) {
+  const z = glide(t, 8.25, 0.8);
+  return (
+    <>
+      <div style={{...pos(0, 0, 878), ...bar, ...lift(t, 5)}}>
+        {[
+          ['Net sales', millions],
+          ['West', money(west)],
+          ['West growth', '+' + growth],
+        ].map(([k, v], i) => (
+          <Metric key={k} name={k} value={v} dark={i === 2} />
+        ))}
+      </div>
+      <div style={{...pos(0, 142, 878, 334), ...card, ...lift(t, 5.22)}}>
+        <div style={pos(0, 30, 457, 284)}>
+          <Territory zoom={z} t={t - 5.22} />
+        </div>
+        {[false, true].map((city, i) => (
+          <div
+            key={i}
+            style={{
+              ...pos(450, 30, 394, 275),
+              opacity: city ? z : 1 - z,
+              transform: 'translateY(' + (city ? 1 - z : -z) * 36 + 'px)',
+            }}
+          >
+            <div style={{...tag, color: muted, marginBottom: 14}}>
+              {city ? 'WEST · NET GAIN' : 'SALES BY REGION'}
+            </div>
+            {(city ? markets.map((m) => [m.label, m.delta] as const) : regions).map(([name, v], j) => (
+              <div
+                key={name}
+                style={{...bar, height: 57, ...text(city ? 24 : 26), borderTop: '1px solid ' + line}}
+              >
+                <span style={{...row, gap: 11}}>
+                  <i style={{width: 13, height: 13, borderRadius: 4, background: colors[j]}} />
+                  {name}
+                </span>
+                <span
+                  style={{
+                    background: colors[j],
+                    height: 12,
+                    borderRadius: 5,
+                    width:
+                      (((city ? 89 : 117) * v) / (city ? sf.delta : west)) * ease(t, city ? 8.45 : 5.45, 0.9),
+                    marginLeft: 'auto',
+                    marginRight: 17,
+                  }}
+                />
+                <span style={{width: 80, textAlign: 'right'}}>
+                  {city && v > 0 ? '+' : ''}
+                  {money(v)}
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div
+        style={{
+          ...pos(0, 495, 878, 96),
+          ...row,
+          ...card,
+          background: z > 0.5 ? night : '#fff2e9',
+          boxShadow: 'none',
+          color: z > 0.5 ? 'white' : ink,
+          padding: '0 26px',
+          gap: 25,
+          ...lift(t, 5.4),
+        }}
+      >
+        {z > 0.5 ? (
+          <>
+            <b style={{...title(52), color: mint}}>{share}%</b>
+            <span style={{...text(27)}}>of West growth came from San Francisco and Seattle.</span>
+          </>
+        ) : (
+          <>
+            <Bars size={34} />
+            <span style={text(30)}>West led Q3 with {money(west)} in sales.</span>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+export function ScenarioMetrics({rate}: {rate: number}) {
+  const proj = projectWest(salesSnapshot, rate);
+  return (
+    <div style={{...bar, width: 878}}>
+      <Metric name="West actual" value={money(west)} />
+      <Metric name="West scenario" value={dollars(proj.value)} dark />
+      <Metric name="Growth YoY" value={proj.growth} />
+    </div>
+  );
+}
+export function Slider({rate}: {rate: number}) {
+  const x = railX(rate);
+  return (
+    <div style={{...card, width: 878, height: 144, position: 'relative'}}>
+      <div style={{...pos(34, 20, 810), ...bar, ...text(28)}}>
+        San Francisco growth <span style={{color: '#cb420c'}}>{rate}%</span>
+      </div>
+      <div style={{...pos(40, 81, 798, 10), borderRadius: 9, background: '#e7e7ea'}} />
+      <div style={{...pos(40, 81, x - 40, 10), background: pop, borderRadius: 9}} />
+      <div
+        style={{
+          ...pos(x - 17, 69, 34, 34),
+          borderRadius: 30,
+          background: pop,
+          border: '5px solid white',
+          boxShadow: '0 2px 10px #241d1840',
+        }}
+      />
+      <div style={{...pos(36, 106, 806), ...bar, ...tag, color: muted}}>
+        −20% <span style={{...pos(224, 0)}}>0</span>
+        <span>+50%</span>
+      </div>
+    </div>
+  );
+}
+export function Projection({rate}: {rate: number}) {
+  const data = projectWest(salesSnapshot, rate);
+  const points = (v: readonly number[]) => v.map((k, i) => [64 + i * 374, 169 - (k - 100) * 1.44]);
+  const a = points(westSeries.current),
+    b = points(data.current);
+  return (
+    <div style={{...card, width: 878, height: 198, position: 'relative'}}>
+      <svg width="878" height="198">
+        <path d="M48 57H830M48 108H830M48 160H830" stroke={line} strokeWidth="2" strokeDasharray="4 7" />
+        <polygon points={[...a, ...[...b].reverse()].map((p) => p.join(',')).join(' ')} fill="#ffeadf" />
+        {[a, b].map((arr, i) => (
+          <g key={i}>
+            <polyline
+              points={arr.map((p) => p.join(',')).join(' ')}
+              fill="none"
+              stroke={i ? pop : ink}
+              strokeDasharray={i ? undefined : '9 7'}
+              strokeWidth="5"
+            />
+            {arr.map(([x, y], j) => (
+              <circle key={j} cx={x} cy={y} r="7" fill={i ? pop : ink} />
+            ))}
+          </g>
+        ))}
+        {['Jul', 'Aug', 'Sep'].map((m, i) => (
+          <text key={m} x={64 + 374 * i} y={185} fill={muted} fontSize={21} textAnchor="middle">
+            {m}
           </text>
         ))}
       </svg>
-    </div>
-  );
-}
-export function Mix({time}: {time: number}) {
-  return (
-    <div style={{...card, height: '100%', padding: '19px 24px'}}>
-      <div style={{...row, ...text(24)}}>
-        Share of West growth <span style={{marginLeft: 'auto', color: green}}>+{money(westSeries.delta)}</span>
-      </div>
-      <div style={{...row, marginTop: 16, height: 27, gap: 5, overflow: 'hidden', borderRadius: 7}}>
-        {markets
-          .filter((m) => m.delta)
-          .map((m, i) => (
-            <div
-              key={m.label}
-              style={{
-                flex: m.delta,
-                background: colors[i],
-                height: '100%',
-                transformOrigin: 'left',
-                transform: 'scaleX(' + ease(time, i * 0.12, 0.6) + ')',
-              }}
-            />
-          ))}
+      <div style={{...pos(33, 19), ...row, ...tag, gap: 26}}>
+        ┄ Actual <span style={{color: '#c3400d'}}>━ Scenario</span>
       </div>
     </div>
   );
 }
-export function Table({time, hover = false}: {time: number; hover?: boolean}) {
+export function Save() {
   return (
-    <div style={{...card, height: '100%', padding: '8px 12px'}}>
-      {['City', ...markets.map((m) => m.label)].map((v, i) => {
-        const m = markets[i - 1];
+    <div style={{...bar, width: 878, height: 72, ...text(25)}}>
+      <span style={{color: muted}}>All other cities held constant</span>
+      <span style={{...center, background: ink, color: 'white', borderRadius: 14, width: 366, height: 70}}>
+        ＋ Save for board meeting
+      </span>
+    </div>
+  );
+}
+function Simulator({t}: {t: number}) {
+  const rate = rateAt(t);
+  return (
+    <>
+      {[<ScenarioMetrics rate={rate} />, <Slider rate={rate} />, <Projection rate={rate} />, <Save />].map(
+        (el, i) => (
+          <div key={i} style={{...pos(0, [0, 139, 300, 515][i]), ...lift(t, 13.65 + 0.09 * i, 38)}}>
+            {el}
+          </div>
+        ),
+      )}
+    </>
+  );
+}
+function Board({t}: {t: number}) {
+  return (
+    <div
+      style={{
+        ...pos(0, 20, 878, 515),
+        ...card,
+        background: night,
+        color: 'white',
+        padding: 47,
+        ...lift(t, 20.95),
+      }}
+    >
+      <div style={{...tag, color: mint}}>✓ SAVED FOR BOARD MEETING　 /　 THIS SESSION</div>
+      <div style={{...text(48), marginTop: 46}}>If San Francisco stays flat</div>
+      <div style={{...row, ...title(94), gap: 30, marginTop: 32}}>
+        {money(west)} <span style={{color: pop}}>→</span>{' '}
+        <span style={{color: mint}}>{money(actual.value)}</span>
+      </div>
+      <div style={{fontSize: 31, marginTop: 18, letterSpacing: '-.03em'}}>
+        West growth falls from {growth} to {actual.growth}.
+      </div>
+      <div style={{...text(26), marginTop: 46, color: mint}}>Reopen scenario ↗</div>
+    </div>
+  );
+}
+export function Heat({t}: {t: number}) {
+  const show = glide(t, 4.5, 0.5);
+  return (
+    <div style={{...pos(0, 0, 878), ...lift(t, 2.35)}}>
+      <div style={{...bar, ...text(38), height: 64}}>
+        West · growth by city <span style={{...tag, color: muted}}>Q3 / YEAR OVER YEAR</span>
+      </div>
+      <div style={{...row, ...tag, height: 61, color: muted}}>
+        {['CITY', 'OWNER', 'JUL', 'AUG', 'SEP', 'YOY'].map((v, i) => (
+          <span
+            key={v}
+            style={{width: [285, 133, 115, 115, 115, 108][i], textAlign: i < 2 ? 'left' : 'center'}}
+          >
+            {v}
+          </span>
+        ))}
+      </div>
+      {markets.map((m, i) => (
+        <div
+          key={i}
+          style={{
+            ...row,
+            ...text(27),
+            height: 83 - 8 * show,
+            borderTop: '2px solid ' + line,
+            ...lift(t, 2.43 + i * 0.08),
+          }}
+        >
+          <span style={{width: 285}}>
+            {m.label} {i === 3 ? (show > 0.5 ? '−' : '+') : ''}
+          </span>
+          <span style={{width: 133, color: muted}}>{salesSnapshot.owners[m.label]}</span>
+          {m.current.map((v, j) => {
+            const pct = (v / m.prior[j] - 1) * 100;
+            return (
+              <div
+                key={j}
+                style={{
+                  ...center,
+                  width: 105,
+                  height: 55,
+                  margin: '0 5px',
+                  borderRadius: 10,
+                  fontSize: 23,
+                  background: pct > 0 ? 'rgba(0,169,121,' + (0.09 + pct / 85) + ')' : '#ffdbc8',
+                  color: pct > 0 ? night : '#942c00',
+                }}
+              >
+                {pct > 0 ? '+' : ''}
+                {Math.round(pct)}%
+              </div>
+            );
+          })}
+          <span style={{width: 108, textAlign: 'center', color: i === 3 ? '#c93d0a' : green}}>{m.growth}</span>
+        </div>
+      ))}
+      <div
+        style={{
+          ...pos(0, 443, 878, 139),
+          ...card,
+          ...row,
+          padding: '0 30px',
+          background: '#fff0e6',
+          boxShadow: 'none',
+          opacity: show,
+          transform: 'translateY(' + (1 - show) * 32 + 'px)',
+        }}
+      >
+        <div>
+          <div style={text(32)}>Portland · $66k</div>
+          <div style={{fontSize: 25, color: muted, marginTop: 7}}>Flat year over year</div>
+        </div>
+        <div
+          style={{
+            ...center,
+            ...text(25),
+            marginLeft: 'auto',
+            background: ink,
+            color: 'white',
+            height: 68,
+            width: 425,
+            borderRadius: 14,
+          }}
+        >
+          {accounts.length} accounts haven’t reordered →
+        </div>
+      </div>
+    </div>
+  );
+}
+export function AccountRows({t, limit = 7}: {t: number; limit?: number}) {
+  return (
+    <div style={{...card, width: 878, padding: '10px 19px'}}>
+      {accounts.slice(0, limit).map((a, i) => {
+        const on = i < 5 && t > 11.46 + 0.105 * i;
         return (
           <div
-            key={v}
+            key={i}
             style={{
-              display: 'grid',
-              alignItems: 'center',
-              gridTemplateColumns: '2fr 1fr 1fr 1fr 36px',
-              height: i ? 63 : 48,
-              borderRadius: 10,
-              padding: '0 19px',
-              background: i === 1 && hover ? '#fff1e7' : 'white',
-              ...text(i ? 25 : 20),
-              color: i ? ink : dim,
-              opacity: ease(time, i * 0.065, 0.3),
-              textAlign: 'right',
-              fontVariantNumeric: 'tabular-nums',
+              ...row,
+              ...text(24),
+              borderBottom: i === limit - 1 ? 'none' : '1px solid ' + line,
+              height: 53,
+              background: on ? '#fff4ee' : 'white',
+              ...lift(t, 8.12 + i * 0.05, 17),
             }}
           >
-            <div style={{...row, gap: 14}}>
-              {m && <span style={{width: 14, height: 14, background: colors[i - 1], borderRadius: 4}} />}
-              {v}
+            <div
+              style={{
+                ...center,
+                width: 27,
+                height: 27,
+                borderRadius: 7,
+                margin: '0 17px',
+                background: on ? pop : 'white',
+                border: on ? 'none' : '2px solid #ccc',
+                color: 'white',
+                fontSize: 20,
+              }}
+            >
+              {on ? '✓' : ''}
             </div>
-            <div>{m ? money(m.value) : 'Sales'}</div>
-            <div style={{color: m?.delta ? green : dim}}>{m ? (m.delta ? '+' : '') + money(m.delta) : 'Gain'}</div>
-            <div>{m ? m.growth : 'YoY'}</div>
-            <div style={{color: '#898a91'}}>{m ? '›' : ''}</div>
+            <div style={{width: 302}}>{a.name}</div>
+            <div style={{width: 154, color: muted}}>{a.owner}</div>
+            <div style={{color: muted}}>{a.last}</div>
+            <div style={{marginLeft: 'auto', marginRight: 17}}>${a.amount.toLocaleString('en-US')}</div>
           </div>
         );
       })}
     </div>
   );
 }
-function Ranking({t}: {t: number}) {
+export function Action() {
   return (
-    <div style={{...card, ...row, height: '100%', padding: '20px 38px', gap: 44}}>
-      <Ring size={205} time={t} />
-      <div style={{flex: 1}}>
-        {regions.map(([name, value], i) => (
-          <div
-            key={name}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '146px 1fr 100px',
-              alignItems: 'center',
-              height: 71,
-              ...text(26),
-            }}
-          >
-            {name}
-            <div style={{height: 20, borderRadius: 6, background: '#efefef'}}>
-              <div
-                style={{
-                  background: colors[i],
-                  width: (100 * ease(t, 0.08 * i, 0.75) * value) / westSeries.value + '%',
-                  height: '100%',
-                  borderRadius: 6,
-                }}
-              />
-            </div>
-            <span style={{textAlign: 'right'}}>{money(value)}</span>
-          </div>
-        ))}
+    <div
+      style={{
+        ...bar,
+        width: 878,
+        background: night,
+        height: 82,
+        borderRadius: 17,
+        color: mint,
+        padding: '0 19px 0 32px',
+        ...text(26),
+      }}
+    >
+      ✓　5 selected
+      <span style={{...center, background: pop, color: ink, borderRadius: 12, width: 283, height: 59}}>
+        Draft follow-ups →
+      </span>
+    </div>
+  );
+}
+function List({t}: {t: number}) {
+  return (
+    <div style={lift(t, 8.05)}>
+      <div style={{...text(36)}}>Portland · no Q3 reorder</div>
+      <div style={{...row, ...tag, color: muted, margin: '21px 34px 12px 80px'}}>
+        <span style={{width: 302}}>ACCOUNT</span>
+        <span style={{width: 154}}>OWNER</span>LAST ORDER<span style={{marginLeft: 'auto'}}>VALUE</span>
+      </div>
+      <AccountRows t={t} />
+      <div style={{marginTop: 18, ...lift(t, 11.7)}}>
+        <Action />
       </div>
     </div>
   );
 }
-export function DashboardBody({page, time, hover = false}: {page: Page; time: number; hover?: boolean}) {
-  const market = page === 'San Francisco' ? markets[0] : westSeries;
-  const regional = page === 'Regions',
-    ops = page === 'Cities';
-  const items = regional
-    ? [
-        ['Q3 net sales', '$' + (total / 1000).toFixed(2) + 'M', 'All regions'],
-        ['Top region', 'West', money(westSeries.value) + ' net sales'],
-        ['West share', ((westSeries.value / total) * 100).toFixed(1) + '%', 'Of Q3 sales'],
-      ]
-    : [
-        [market.label + ' · Q3', money(market.value), 'Net sales'],
-        ['Year over year', '+' + market.growth, 'vs. Q3 2025'],
-        ['Net gain', '+' + money(market.delta), 'From ' + money(market.previous)],
-      ];
-  const note = regional
-    ? 'West leads by ' + money(westSeries.value - regions[1][1]) + '.'
-    : market === westSeries
-      ? 'West added ' + money(market.delta) + ' in Q3.'
-      : 'San Francisco drove ' + Math.round((100 * market.delta) / westSeries.delta) + '% of West growth.';
+export function Editor({t}: {t: number}) {
+  const a = accounts[0];
+  const message = followup(a).replace(
+    'Would that help?',
+    t < 14.5 ? 'Would that help?' : type(t, 14.5, 1.08, 'Would Friday work?'),
+  );
   return (
-    <div style={{...pos(34, 161, 886, 605)}}>
-      {ops ? (
-        <>
-          <div style={{...pos(0, 0, 886, 109), ...arrive(time, 0)}}>
-            <Mix time={time} />
-          </div>
-          <div style={{...pos(0, 123, 886, 322), ...arrive(time, 0.1)}}>
-            <Table time={time - 0.1} hover={hover} />
-          </div>
-          <div
-            style={{
-              ...pos(0, 459, 886, 135),
-              ...row,
-              gap: 22,
-              ...arrive(time, 0.21),
-              borderRadius: 19,
-              padding: '0 30px',
-              background: '#172324',
-              color: 'white',
-            }}
-          >
-            <span style={{...title(64), color: '#89f4c2'}}>{share}%</span>
-            <div style={{...text(28), lineHeight: 1.2}}>
-              San Francisco and Seattle added {money(topGain)}
-              <br />
-              of the West’s {money(westSeries.delta)} gain.
-            </div>
-          </div>
-        </>
-      ) : (
-        <>
-          <div style={{display: 'grid', gridTemplateColumns: '1.18fr 1fr 1fr', gap: 15, height: 148}}>
-            {items.map(([name, value, sub], i) => (
-              <div key={i} style={arrive(time, 0.075 * i)}>
-                <Metric name={name} value={value} sub={sub} accent={i === 1} />
-              </div>
-            ))}
-          </div>
-          <div style={{...pos(0, 166, 886, 346), ...arrive(time, 0.15)}}>
-            {regional ? <Ranking t={time - 0.15} /> : <Trend time={time - 0.15} series={market} />}
-          </div>
-          <div style={{...pos(0, 534, 886, 52), ...row, gap: 14, ...text(25), ...arrive(time, 0.28)}}>
-            <span style={{color: green}}>↗</span>
-            {note}
-          </div>
-        </>
-      )}
+    <div
+      style={{
+        ...card,
+        width: 878,
+        height: 317,
+        padding: '20px 26px',
+        fontSize: 26,
+        letterSpacing: '-.024em',
+        lineHeight: 1.21,
+      }}
+    >
+      <div
+        style={{...bar, ...text(25), paddingBottom: 16, borderBottom: '2px solid ' + line, marginBottom: 16}}
+      >
+        To　{a.contact} · {a.name}
+        <span style={{color: green}}>{t > 15.6 ? 'Edited ✓' : 'Draft 1 / 5'}</span>
+      </div>
+      <div style={{whiteSpace: 'pre-wrap'}}>
+        {message.split('\n\nAri')[0]}
+        {t >= 14.5 && t < 15.65 && <span style={{borderRight: '3px solid ' + pop}} />}
+        <br />
+        <br />
+        {a.owner}
+      </div>
     </div>
   );
 }
-const arrive = (t: number, at: number) => ({
-  opacity: ease(t, at, 0.33),
-  transform: `translateY(${32 * (1 - ease(t, at, 0.55))}px)`,
-});
-export function Panel({
-  page,
-  t,
-  hover = false,
-  busy = false,
-  back = false,
-}: {
-  page: Page;
-  t: number;
-  hover?: boolean;
-  busy?: boolean;
-  back?: boolean;
-}) {
-  const city = page === 'San Francisco';
-  const tabs =
-    city || (page === 'Cities' && hover && t > 5)
-      ? ['Regions', 'Growth', 'Cities', 'San Francisco  ×']
-      : ['Regions', 'Growth', 'Cities'];
+export function Approve({approved}: {approved: boolean}) {
   return (
-    <div style={{...pos(0, 0, panelW, 790), background: 'white', color: ink, borderLeft: border}}>
+    <div style={{...bar, width: 878, ...text(24), color: muted}}>
+      Sample only · no email sent
+      <span
+        style={{
+          ...center,
+          background: approved ? night : pop,
+          color: approved ? mint : ink,
+          width: 300,
+          height: 70,
+          borderRadius: 15,
+          ...text(28),
+        }}
+      >
+        {approved ? '✓ Approved locally' : 'Approve 5 locally'}
+      </span>
+    </div>
+  );
+}
+function Drafts({t}: {t: number}) {
+  return (
+    <div style={lift(t, 13.05)}>
+      <div style={text(38)}>Review five follow-ups</div>
+      <div style={{...bar, margin: '27px 0', ...text(22)}}>
+        {accounts.slice(0, 5).map((a, i) => (
+          <span
+            key={i}
+            style={{
+              borderRadius: 12,
+              padding: '13px 16px',
+              background: i ? '#f1f2f3' : ink,
+              color: i ? ink : 'white',
+            }}
+          >
+            {a.name}
+          </span>
+        ))}
+      </div>
+      <Editor t={t} />
+      <div style={{marginTop: 30}}>
+        <Approve approved={t >= 16.35} />
+      </div>
+    </div>
+  );
+}
+export function Panel({t, ops}: {t: number; ops: boolean}) {
+  const stages = ops
+    ? [
+        [2.35, 7.6],
+        [8.05, 12.68],
+        [13.05, 18.5],
+      ]
+    : [
+        [5, 13.1],
+        [13.65, 20.85],
+        [20.95, 25],
+      ];
+  const section = ops && t >= 7.7 ? 2 : !ops && t > 20.93 ? 0 : 1;
+  return (
+    <div style={{...pos(0, 0, panelW, 790), background: 'white', borderLeft: '2px solid ' + line}}>
       <div
         style={{
           ...pos(0, 0, panelW, 76),
           ...row,
-          gap: 18,
-          padding: '0 34px',
-          borderBottom: border,
-          boxSizing: 'border-box',
-          ...text(28),
+          padding: '0 35px',
+          gap: 19,
+          borderBottom: '2px solid ' + line,
+          ...text(31),
         }}
       >
-        {city && (
-          <span style={{background: back ? '#ffe7d2' : '#f2f2ef', borderRadius: 10, padding: '5px 13px'}}>←</span>
+        {t >= (ops ? 4.5 : 8.3) && (
+          <span style={{...center, width: 46, height: 40, borderRadius: 10, background: '#f3f3f2'}}>←</span>
         )}
-        <Bars size={26} /> Sales {page !== 'Regions' && <span style={{color: dim}}>/ West</span>}
-        <span style={{marginLeft: 'auto', color: dim, fontSize: 23}}>Q3 2026</span>
-        <span style={{fontSize: 28}}>↗　×</span>
+        <Bars size={31} /> Operations
+        <span style={{...tag, color: muted, marginLeft: 'auto'}}>Q3 2026　 ↗　 ×</span>
       </div>
-      <div style={{...pos(34, 76, 886, 65), ...row, gap: 36, borderBottom: border}}>
-        {tabs.map((tab, i) => (
+      <div
+        style={{...pos(0, 76, panelW, 63), ...row, gap: 46, paddingLeft: 38, borderBottom: '2px solid ' + line}}
+      >
+        {navigation.map((k, i) => (
           <div
-            key={tab}
+            key={k}
             style={{
               ...center,
-              ...text(25),
-              color: tab.startsWith(page) ? ink : dim,
-              height: 62,
-              borderBottom: '5px solid ' + (tab.startsWith(page) ? pop : 'transparent'),
+              ...text(26),
+              height: 63,
+              color: i === section ? ink : muted,
+              borderBottom: '5px solid ' + (i === section ? pop : 'transparent'),
             }}
           >
-            {tab}
+            {k}
           </div>
         ))}
       </div>
-      {busy ? (
-        <div style={pos(34, 169, 886, 570)}>
-          <div style={{...row, ...label, fontSize: 22, gap: 18, color: dim}}>
-            <Bars size={22} /> Loading {page}…
+      {stages.map(([start, end], i) => {
+        if (t < start - 0.45 || t >= end + 0.24) return null;
+        const exit = glide(t, end - 0.14, 0.36);
+        return (
+          <div
+            key={i}
+            style={{
+              ...pos(38, 163, 878, 600),
+              opacity: 1 - exit,
+              transform: 'translateY(' + -26 * exit + 'px) scale(' + (1 - 0.045 * exit) + ')',
+            }}
+          >
+            {t < start ? (
+              <div
+                style={{
+                  opacity: glide(t, start - 0.46, 0.13) * (1 - glide(t, start - 0.1, 0.1)),
+                  ...tag,
+                  color: muted,
+                }}
+              >
+                Loading sales data…
+                {[0, 1, 2].map((j) => (
+                  <div
+                    key={j}
+                    style={{background: '#f1f1f2', height: j === 1 ? 233 : 96, marginTop: 19, borderRadius: 16}}
+                  />
+                ))}
+              </div>
+            ) : ops ? (
+              [<Heat t={t} />, <List t={t} />, <Drafts t={t} />][i]
+            ) : (
+              [<Geo t={t} />, <Simulator t={t} />, <Board t={t} />][i]
+            )}
           </div>
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              style={{
-                background: 'linear-gradient(100deg,#f0efec 25%,#faf9f7 50%,#f0efec 75%)',
-                backgroundSize: '210% 100%',
-                backgroundPosition: 100 - 200 * t + '% 0',
-                borderRadius: 17,
-                ...pos(i === 3 ? 0 : i * 300, i === 3 ? 212 : 48, i === 3 ? 886 : 284, i === 3 ? 290 : 140),
-              }}
-            />
-          ))}
-        </div>
-      ) : (
-        <DashboardBody page={page} time={t} hover={hover} />
-      )}
+        );
+      })}
     </div>
   );
 }

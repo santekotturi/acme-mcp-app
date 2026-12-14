@@ -20,18 +20,32 @@ import {
   type,
   useSeconds,
 } from './Design';
-import {money, west, growth, followUp, opsQuestion, share, westSeries} from './sales';
-import {Inline, Panel, Mix, Trend, Metric, Table, panelW, type Page} from './SalesBlocks';
+import {money, west, growth, share, salesSnapshot, projectWest} from './sales';
+import {
+  Inline,
+  Panel,
+  ScenarioMetrics,
+  Projection,
+  Slider,
+  Save,
+  Editor,
+  Approve,
+  AccountRows,
+  Action,
+  rateAt,
+  railX,
+  panelW,
+  Territory,
+} from './SalesBlocks';
 
 const clay = '#cd6846';
 const edge = '#deddd7';
 const muted = '#696966';
 const book = 'Georgia, "Times New Roman", serif';
-const question = 'Which region led Q3 sales?';
+
 const width = 1760,
   height = 790,
-  rail = 86,
-  panelWidth = panelW;
+  rail = 86;
 const originX = 80,
   originY = 221;
 const symbols = {
@@ -120,170 +134,202 @@ function AppRail({ops}: {ops: boolean}) {
     </div>
   );
 }
-function Composer({t, w, send, ops}: {t: number; w: number; send: number; ops: boolean}) {
-  const next = !ops && t >= 8.7 && t < 10.64;
-  const initial = t < 2.55;
-  const text = next
-    ? type(t, 8.7, 1.56, followUp)
-    : initial
-      ? type(t, 0.2, 1.94, ops ? opsQuestion : question)
-      : 'Reply to Claude…';
-  const size = Math.min(w - 74, 1152);
-  return (
-    <div
-      style={{
-        ...pos((w - size) / 2, 345 + 271 * send, size, 181 - 38 * send),
-        boxSizing: 'border-box',
-        border: '2px solid #d7d5cf',
-        background: 'white',
-        borderRadius: 28,
-        padding: '19px 28px',
-        boxShadow: '0 4px 12px #0000000a',
-        color: next || initial ? ink : muted,
-        fontSize: 41 - 10 * send,
-        letterSpacing: '-.034em',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      {text}
-      {(next || initial) && <span style={{borderRight: '3px solid ' + clay}} />}
-      <div style={{...pos(27, 104 - 29 * send, size - 54, 53), ...row, gap: 20, color: '#504c46', fontSize: 24}}>
-        <Icon name="plus" />
-        <span style={{marginLeft: 'auto'}}>Sonnet</span>
-        <Icon name="down" size={20} />
-        <div
-          style={{
-            ...center,
-            width: 48,
-            height: 48,
-            borderRadius: 16,
-            background: next || initial ? clay : '#e7e5df',
-            color: 'white',
-          }}
-        >
-          <Icon name="up" />
-        </div>
-      </div>
-    </div>
-  );
-}
-function Bubble({children}: {children: React.ReactNode}) {
-  return (
-    <div style={{...row, justifyContent: 'flex-end'}}>
-      <div
-        style={{
-          borderRadius: 21,
-          background: '#ebeae5',
-          fontSize: 31,
-          letterSpacing: '-.03em',
-          padding: '16px 24px',
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
-const answer = {fontFamily: book, fontSize: 37, lineHeight: 1.2, letterSpacing: '-.026em'};
+type Turn = [number, number, string, string];
+const ceo: Turn[] = [
+  [
+    0.2,
+    2.06,
+    'How are sales looking this quarter?',
+    'West led with ' + money(west) + ', up ' + growth + ' YoY.',
+  ],
+  [
+    6.58,
+    8.15,
+    'What’s driving West growth?',
+    'San Francisco and Seattle account for ' + share + '% of the gain.',
+  ],
+  [11.25, 13.08, 'What if San Francisco stops growing?', 'Drag the slider to test a different growth rate.'],
+];
+const opsFlow: Turn[] = [
+  [0.15, 1.86, 'Which cities need attention this quarter?', 'Portland is flat. The other three cities grew.'],
+  [6, 7.6, 'Which accounts haven’t reordered?', 'Seven Portland accounts, ranked by last order value.'],
+  [9.92, 11.42, 'Draft follow-ups for the top five.', 'I’ve selected the five largest accounts.'],
+];
 function Conversation({t, ops, open}: {t: number; ops: boolean; open: number}) {
-  const w = width - rail - open * panelWidth,
-    pad = Math.max(35, (w - 1120) / 2),
-    send = glide(t, 2.52, 0.51);
-  const result = ops
-    ? 'San Francisco and Seattle drove ' + share + '% of West growth.'
-    : 'West led with ' + money(west) + '.';
+  const turns = ops ? opsFlow : ceo;
+  const w = width - rail - open * panelW,
+    pad = Math.max(38, (w - 1120) / 2),
+    size = Math.min(w - 74, 1152);
+  const send = glide(t, turns[0][1], 0.5);
+  const typing = turns.find(([start, at]) => t >= start && t < at);
+  const scroll = glide(t, turns[2][1] - 0.15, 0.52);
+  const flat = projectWest(salesSnapshot, 0);
   return (
     <div style={{...pos(rail, 0, w, height), overflow: 'hidden'}}>
       <div style={{...pos(32, 0, w - 64, 76), ...row, gap: 12}}>
         <Spark size={39} />
         <span style={{fontFamily: book, fontWeight: 600, fontSize: 39, letterSpacing: '-.05em'}}>Claude</span>
         <div style={{marginLeft: 'auto', ...row, gap: 10, fontSize: 23, color: muted}}>
-          <Icon name="share" size={23} />
-          Share
+          <Icon name="share" size={23} /> Share
         </div>
       </div>
       <div
         style={{
-          ...pos(0, 184, w),
+          ...pos(0, 174, w),
           ...center,
           gap: 18,
           opacity: 1 - send,
-          transform: `translateY(${-send * 45}px)`,
           fontFamily: book,
-          fontSize: 68,
-          letterSpacing: '-.05em',
+          fontSize: 66,
+          letterSpacing: '-.045em',
         }}
       >
-        <Spark size={70} />
+        <Spark size={72} />
         How can I help?
       </div>
-      <div style={{...pos(pad, 99, w - 2 * pad), opacity: send, transform: `translateY(${(1 - send) * 217}px)`}}>
-        <Bubble>{ops ? opsQuestion : question}</Bubble>
-        <div style={{margin: '24px 0 16px', ...row, ...lift(t, 2.93, 16), color: muted, gap: 12, fontSize: 24}}>
-          <Icon name="tool" size={26} />
-          <span style={{fontFamily: mono}}>sales_regions</span> · Q3 2026
-          {t > 3.42 && (
-            <span style={{color: '#098368'}}>
-              <Icon name="check" size={24} />
-            </span>
-          )}
-        </div>
-        <div style={{...answer, ...lift(t, ops ? 4.03 : 3.43, 14)}}>{result}</div>
+      <div style={{...pos(pad, 96, w - 2 * pad, 496), overflow: 'hidden'}}>
+        {turns.map(([, at, q, a], i) => {
+          const enter = glide(t, at, 0.37);
+          return (
+            <div
+              key={q}
+              style={{...pos(0, 246 * (i - scroll) + 44 * (1 - enter), w - 2 * pad), opacity: enter}}
+            >
+              <div style={{...row, justifyContent: 'flex-end'}}>
+                <div
+                  style={{
+                    padding: '14px 22px',
+                    fontSize: 30,
+                    letterSpacing: '-.032em',
+                    background: '#ebeae5',
+                    borderRadius: 20,
+                  }}
+                >
+                  {q}
+                </div>
+              </div>
+              <div
+                style={{
+                  ...row,
+                  ...lift(t, at + 0.27, 14),
+                  margin: '19px 0 11px',
+                  fontSize: 22,
+                  color: muted,
+                  gap: 11,
+                }}
+              >
+                <Icon name="tool" size={24} />
+                <span style={{fontFamily: mono}}>sales_regions</span> · Q3 2026{' '}
+                {t > at + 0.53 && <span style={{color: '#078164'}}>✓</span>}
+              </div>
+              <div
+                style={{
+                  fontFamily: book,
+                  fontSize: 35,
+                  lineHeight: 1.13,
+                  letterSpacing: '-.023em',
+                  ...lift(t, at + 0.52, 14),
+                }}
+              >
+                {!ops && i === 2 && t >= 17.35
+                  ? 'With San Francisco flat, West sales fall to ' +
+                    money(flat.value) +
+                    ' (+' +
+                    flat.growth +
+                    ' YoY).'
+                  : a}
+              </div>
+            </div>
+          );
+        })}
         {!ops && open < 1 && (
           <div
             style={{
-              ...pos(0, 244, 1120, 212),
-              opacity: ease(t, 3.38, 0.4) * (1 - glide(t, 5.76, 0.38)),
+              ...pos(0, 236, 1120, 204),
+              opacity: ease(t, 2.7) * (1 - glide(t, 4.9, 0.34)),
               transformOrigin: 'top left',
-              transform: `translate(${open * 470}px,${35 * (1 - ease(t, 3.38, 0.54)) - open * 111}px) scale(${1 - 0.32 * open})`,
+              transform:
+                'translate(' +
+                open * 465 +
+                'px,' +
+                (42 * (1 - ease(t, 2.7)) - open * 108) +
+                'px) scale(' +
+                (1 - open * 0.3) +
+                ')',
             }}
           >
-            <Inline t={t - 3.4} />
+            <Inline t={t - 2.7} />
           </div>
         )}
-        {!ops && (
-          <div style={{...lift(t, 10.64, 14), marginTop: 40}}>
-            <Bubble>{followUp}</Bubble>
-            <div style={{...answer, marginTop: 31, ...lift(t, 11.46, 15)}}>Up {growth} from last year.</div>
-          </div>
-        )}
+      </div>
+      <div
+        style={{
+          ...pos((w - size) / 2, 344 + 261 * send, size, 182 - 26 * send),
+          border: '2px solid ' + edge,
+          background: 'white',
+          borderRadius: 26,
+          padding: '18px 25px',
+          boxShadow: '0 6px 12px #15110009',
+          color: typing ? ink : muted,
+          fontSize: 39 - 12 * send,
+          letterSpacing: '-.031em',
+          lineHeight: 1.13,
+        }}
+      >
+        {typing ? type(t, typing[0], typing[1] - typing[0] - 0.17, typing[2]) : 'Reply to Claude…'}
+        {typing && <span style={{borderRight: '3px solid ' + clay}} />}
         <div
-          style={{
-            ...pos(0, (ops ? 329 : 236) + 174 * (!ops ? glide(t, 10.48, 0.42) : 0)),
-            opacity: ops ? ease(t, 4.18) : open,
-            transform: `rotate(${t * 80}deg)`,
-          }}
+          style={{...pos(25, 107 - 20 * send, size - 50, 53), ...row, gap: 21, color: '#504c46', fontSize: 24}}
         >
-          <Spark size={39} />
+          <Icon name="plus" />
+          <span style={{marginLeft: 'auto'}}>Sonnet</span>
+          <Icon name="down" size={20} />
+          <div
+            style={{
+              ...center,
+              width: 48,
+              height: 48,
+              borderRadius: 15,
+              background: typing ? clay : '#e7e5df',
+              color: 'white',
+            }}
+          >
+            <Icon name="up" />
+          </div>
         </div>
       </div>
-      <Composer t={t} ops={ops} w={w} send={send} />
     </div>
   );
 }
 function Pointer({t, ops}: {t: number; ops: boolean}) {
   const clicks = ops
     ? [
-        [2.54, 1445, 470],
-        [5.98, 1438, 388],
-        [9.78, 862, 38],
+        [1.86, 1444, 477],
+        [4.5, 1042, 565],
+        [7.6, 716, 718],
+        [11.42, 716, 718],
+        [12.68, 1570, 704],
+        [16.35, 1577, 687],
       ]
     : [
-        [2.54, 1445, 470],
-        [5.76, 1370, 448],
-        [10.63, 718, 711],
+        [2.06, 1444, 477],
+        [4.9, 1337, 435],
+        [8.15, 716, 718],
+        [13.08, 716, 718],
+        [15, 844 + railX(rateAt(t)), 389, 2.35],
+        [20.85, 1535, 718],
       ];
   return (
     <>
-      {clicks.map(([at, x, y], i) => {
-        const a = glide(t, at - 0.92, 0.9),
-          out = glide(t, at + 0.16, 0.48);
-        if (t < at - 0.92 || t > at + 0.64) return null;
+      {clicks.map(([at, x, y, hold = 0]) => {
+        const start = glide(t, at - 0.8, 0.78),
+          end = glide(t, at + hold + 0.13, 0.48);
+        if (t < at - 0.8 || end === 1) return null;
         return (
-          <div key={at} style={{opacity: (1 - out) * ease(a, 0, 0.55)}}>
+          <div key={at} style={{opacity: (1 - end) * ease(start, 0, 0.6)}}>
             <Cursor
-              x={x + (1 - a) * (i === 2 ? 235 : -228) + out * 100}
-              y={y + (1 - a) * (i === 0 ? 439 : 213) + out * 167}
+              x={x + (1 - start) * (x > 1200 ? -188 : 182) + end * 117}
+              y={y + (1 - start) * 158 + end * 117}
               click={t - at}
             />
           </div>
@@ -293,44 +339,38 @@ function Pointer({t, ops}: {t: number; ops: boolean}) {
   );
 }
 function Chat({t, ops}: {t: number; ops: boolean}) {
-  const open = glide(t, ops ? 3.1 : 5.76, 0.85);
+  const open = glide(t, ops ? 1.9 : 4.9, 0.83);
   const zoom = ops
-    ? 0.82 +
-      0.09 * glide(t, 0.24, 1.7) -
-      0.09 * glide(t, 2.85, 1) +
-      0.105 * glide(t, 4.94, 1.75) -
-      0.085 * glide(t, 8.6, 1.6)
-    : 0.82 +
-      0.11 * glide(t, 0.2, 2) -
-      0.09 * glide(t, 5.4, 1.34) +
-      0.073 * glide(t, 7, 1.3) -
-      0.071 * glide(t, 8.45, 1.5) +
-      0.06 * glide(t, 11, 1.9);
-  const city = ops && t >= 5.98 && t < 9.78;
-  const page: Page = ops ? (city ? 'San Francisco' : 'Cities') : t < 10.73 ? 'Regions' : 'Growth';
-  const load = ops ? (city ? 6.53 : 4.05) : page === 'Regions' ? 6.1 : 11.46;
-  const busy = t < load;
-  const at = ops ? (t < 3.1 ? 0 : t < 5.98 ? 3.1 : t < 9.78 ? 5.98 : 9.78) : t < 5.76 ? 0 : t < 8.7 ? 5.76 : 8.7;
-  const pieces = ops
-    ? city
-      ? 'METRICS + TREND'
-      : 'BREAKDOWN + TABLE'
-    : page === 'Regions'
-      ? 'SHARE + RANKING'
-      : 'METRICS + TREND';
-  const headline = ops
-    ? at === 0
-      ? 'Which cities drove the growth?'
-      : at === 3.1
-        ? 'The app assembles a city breakdown.'
-        : at === 5.98
-          ? 'Open San Francisco in a new tab.'
-          : 'Back to the same breakdown.'
-    : at === 0
-      ? 'The CEO asks. A chart appears in chat.'
-      : at === 5.76
-        ? 'Open the report beside the chat.'
-        : 'Ask a follow-up. The view changes.';
+    ? 0.83 +
+      0.092 * glide(t, 0.2, 1.5) -
+      0.08 * glide(t, 1.84, 0.84) +
+      0.09 * glide(t, 3.6, 1.7) -
+      0.06 * glide(t, 6, 1.4) +
+      0.075 * glide(t, 11.65, 1.98)
+    : 0.83 +
+      0.102 * glide(t, 0.2, 2.4) -
+      0.096 * glide(t, 4.68, 1.19) +
+      0.06 * glide(t, 8, 1.54) -
+      0.05 * glide(t, 11.28, 1.28) +
+      0.11 * glide(t, 13.45, 2.9) -
+      0.077 * glide(t, 19.8, 1.45);
+  const beats: [number, string, string][] = ops
+    ? [
+        [0, 'Sales Ops has a different question.', ''],
+        [4.38, 'Open Portland right in the table.', 'MONTHLY GROWTH'],
+        [7.62, 'Which accounts went quiet?', '7 ACCOUNTS'],
+        [11.35, 'Select the five largest accounts.', 'TOP 5 BY VALUE'],
+        [13.5, 'Edit a draft. Review before approval.', 'LOCAL DEMO'],
+      ]
+    : [
+        [0, 'Ask about sales. Get a chart in chat.', 'CEO'],
+        [4.8, 'Open it beside the conversation.', 'REGIONS'],
+        [8.14, 'Ask what drove the growth.', 'WEST  /  CITIES'],
+        [13.08, 'A “what if” adds a slider.', 'SCENARIO'],
+        [17.46, 'If SF stays flat, West growth falls to 9%.', '20.5% → 9.0%'],
+        [20.83, 'Save the answer for the board.', 'SAVED LOCALLY'],
+      ];
+  const [at, headline, pieces] = beats.filter((b) => t >= b[0]).at(-1)!;
   return (
     <>
       <div
@@ -340,21 +380,11 @@ function Chat({t, ops}: {t: number; ops: boolean}) {
         }}
       />
       <Header name={ops ? 'Sales Ops Lead   /   Claude' : 'CEO   /   Claude'} index={ops ? 5 : 4} dark />
-      <div style={{...pos(121, 143), ...title(65), ...lift(t, at === 0 ? -0.6 : at, 18)}}>{headline}</div>
-      {open === 1 && (
-        <div
-          style={{
-            ...pos(1360, 164, 441),
-            ...label,
-            color: mint,
-            textAlign: 'right',
-            ...lift(t, ops ? (city ? 5.98 : t >= 9.78 ? 9.78 : 3.95) : page === 'Regions' ? 6.55 : 10.73, 12),
-          }}
-        >
-          {pieces}
-        </div>
-      )}
-      <div style={{...pos(0, 0, 1920, 1080), transformOrigin: '50% 56%', transform: `scale(${zoom})`}}>
+      <div style={{...pos(120, 135), ...title(64), ...lift(t, at === 0 ? -0.5 : at, 20)}}>{headline}</div>
+      <div style={{...pos(1385, 158, 410), ...label, textAlign: 'right', color: mint, ...lift(t, at, 12)}}>
+        {pieces}
+      </div>
+      <div style={{...pos(0, 0, 1920, 1080), transformOrigin: '50% 56%', transform: 'scale(' + zoom + ')'}}>
         <div
           style={{
             ...pos(originX, originY, width, height),
@@ -369,18 +399,12 @@ function Chat({t, ops}: {t: number; ops: boolean}) {
           <Conversation t={t} ops={ops} open={open} />
           <div
             style={{
-              ...pos(width - panelWidth * open, 0, panelWidth, height),
+              ...pos(width - panelW * open, 0, panelW, height),
               boxShadow: '-13px 0 30px #0000000a',
               opacity: Math.min(1, open * 8),
             }}
           >
-            <Panel
-              page={page}
-              busy={busy}
-              t={busy ? t - load + 0.76 : t - load}
-              hover={ops && ((t > 5.5 && t < 5.98) || t >= 9.78)}
-              back={city && t > 9.34}
-            />
+            <Panel t={t} ops={ops} />
           </div>
         </div>
         <div style={pos(originX, originY)}>
@@ -390,124 +414,105 @@ function Chat({t, ops}: {t: number; ops: boolean}) {
     </>
   );
 }
-
-// The very same chart, KPI and table components lift out of the app, then
-// appear in different combinations for the two questions.
+// Each floating piece is the component from the preceding shot. They move into
+// two independent layouts while the shared navigation stays out of the way.
 function Kit({t}: {t: number}) {
+  const join = glide(t, 2.65, 1.69);
   const blocks = [
-    {
-      name: 'Metric',
-      x: 169,
-      y: 362,
-      w: 374,
-      h: 153,
-      render: <Metric name="West · Q3" value={money(west)} sub="Net sales" />,
-    },
-    {
-      name: 'Comparison',
-      x: 591,
-      y: 362,
-      w: 374,
-      h: 153,
-      render: <Metric name="Year over year" value={'+' + growth} sub="vs. Q3 2025" accent />,
-    },
-    {name: 'Trend', x: 169, y: 622, w: 796, h: 342, render: <Trend time={t - 0.2} />},
-    {name: 'Breakdown', x: 1015, y: 362, w: 746, h: 122, render: <Mix time={t - 0.22} />},
-    {name: 'Table', x: 1015, y: 597, w: 746, h: 324, render: <Table time={t - 0.3} />},
+    <ScenarioMetrics rate={0} />,
+    <Slider rate={0} />,
+    <Projection rate={0} />,
+    <Save />,
+    <AccountRows t={13} limit={2} />,
+    <Action />,
+    <Editor t={16} />,
+    <Approve approved={false} />,
   ];
+  const start = [
+    [105, 285, -5],
+    [1052, 249, 5],
+    [408, 467, 3],
+    [135, 856, -4],
+    [967, 785, -6],
+    [120, 692, 5],
+    [1170, 475, -4],
+    [916, 926, 2],
+  ];
+  const heights = [122, 144, 198, 72, 126, 82, 317, 70];
   return (
-    <>
-      <Header name="MCP App   /   Component library" dark />
-      <div style={{...pos(162, 145), ...title(78)}}>
-        Build the components <span style={{color: '#ff7543'}}>once.</span>
+    <Stage dark grid>
+      <Header name="MCP Apps   /   Components" dark />
+      <div style={{...pos(108, 124), ...title(73), opacity: 1 - join}}>Build the components once.</div>
+      <div style={{...pos(108, 124), ...title(73), opacity: join}}>Let each question shape the interface.</div>
+      <div
+        style={{
+          ...pos(770, 253, 262, 165),
+          opacity: (1 - join) * ease(t, 0.2),
+          transform: 'rotate(-11deg) scale(' + (1 - 0.65 * join) + ')',
+        }}
+      >
+        <Territory />
       </div>
-      {blocks.map(({name, x, y, w, h, render}, i) => {
-        const p = glide(t, 0.07 * i, 0.7),
-          q = glide(t, 3.23 + 0.05 * i, 0.54);
+      {['CEO   /   MODEL GROWTH', 'SALES OPS   /   FOLLOW UP'].map((heading, i) => (
+        <div
+          key={heading}
+          style={{
+            ...pos(101 + i * 886, 290, 831, 675),
+            background: 'white',
+            color: ink,
+            borderRadius: 29,
+            opacity: join,
+            boxShadow: '0 36px 80px #0005',
+            transform: 'scale(' + (0.95 + 0.05 * join) + ')',
+          }}
+        >
+          <div style={{...row, ...label, gap: 15, margin: '25px 34px'}}>
+            <Bars size={30} />
+            {heading}
+          </div>
+        </div>
+      ))}
+      {blocks.map((piece, i) => {
+        const [x, y, angle] = start[i],
+          ops = i >= 4;
+        const j = glide(t, 2.47 + (i % 4) * 0.13, 1.65),
+          enter = ease(t, 0.06 * i, 0.96);
+        const left = ops ? 1026 : 138,
+          top = ops ? [376, 497, 580, 868][i - 4] : [388, 510, 654, 842][i];
+        const scale = (0.72 + 0.04 * Math.cos(t + i)) * (1 - j) + 0.86 * j;
         return (
           <div
-            key={name}
+            key={i}
             style={{
-              ...pos(x, y, w, h),
-              opacity: Math.min(1, 3 * p) * (1 - q),
-              transform: `translate(${(1 - p) * (1180 - x) + q * (810 - x)}px,${(1 - p) * (450 - y) + q * (490 - y)}px) rotate(${(1 - p) * (i - 2) * 8}deg) scale(${0.67 + 0.33 * p - 0.5 * q})`,
+              ...pos(
+                x + (left - x) * j,
+                y + (top - y) * j + (1 - j) * (Math.sin(2 * t + i) * 12 + 160 * (1 - enter)),
+                878,
+                heights[i],
+              ),
+              opacity: enter,
+              background: 'white',
+              padding: 0,
+              color: ink,
+              transformOrigin: 'top left',
+              transform: 'rotate(' + angle * (1 - j) + 'deg) scale(' + scale + ')',
+              borderRadius: 19,
+              boxShadow: '0 16px 34px rgba(0,0,0,' + 0.3 * (1 - j) + ')',
             }}
           >
-            <div style={{...pos(3, -46), ...row, ...label, gap: 14, color: mint}}>
-              <Bars size={20} />
-              {name.toUpperCase()}
-            </div>
-            <div style={{...pos(0, 0, w, h), boxShadow: '0 18px 48px #0004', borderRadius: 21}}>{render}</div>
+            {piece}
           </div>
         );
       })}
-    </>
-  );
-}
-function Pair({t}: {t: number}) {
-  return (
-    <Stage grid>
-      <Header name="One MCP App   /   Two questions" />
-      <div style={{...pos(100, 137), ...title(74)}}>
-        One MCP App. <span style={{color: '#d6410a'}}>Two different views.</span>
-      </div>
-      {['CEO', 'SALES OPS LEAD'].map((who, i) => {
-        const p = ease(t, i * 0.27, 0.85);
-        return (
-          <div
-            key={who}
-            style={{
-              ...pos(101 + i * 881, 282, 836, 639),
-              opacity: p,
-              transform: `translateY(${(1 - p) * 90}px) scale(${0.93 + 0.07 * p})`,
-              transformOrigin: 'top',
-            }}
-          >
-            <div style={{...row, gap: 14, ...label}}>
-              <Bars size={24} />
-              {who}
-            </div>
-            <div style={{...title(43), marginTop: 16}}>
-              {i ? 'Which cities drove it?' : 'How much did the West grow?'}
-            </div>
-            <div
-              style={{
-                ...pos(0, 114, 836, 492),
-                background: 'white',
-                borderRadius: 24,
-                boxShadow: '0 14px 44px #2319001a',
-                border: '2px solid #e5e3dd',
-                overflow: 'hidden',
-              }}
-            >
-              <div style={{...pos(31, 25, 773, 84), ...row, gap: 25}}>
-                <div style={{...title(61), color: '#007f63'}}>{i ? share + '%' : '+' + growth}</div>
-                <div style={{...title(29), letterSpacing: '-.03em', lineHeight: 1.14}}>
-                  {i
-                    ? 'From San Francisco and Seattle'
-                    : money(westSeries.previous) + ' → ' + money(west) + ' in Q3'}
-                </div>
-              </div>
-              <div style={pos(27, 123, 782, i ? 324 : 343)}>
-                {i ? <Table time={t - 0.35} /> : <Trend time={t - 0.27} />}
-              </div>
-            </div>
-          </div>
-        );
-      })}
-      <div style={{...pos(0, 937, 1920), ...center, ...title(50), ...lift(t, 1.91, 24)}}>
-        Same components. No new dashboard tickets.
-      </div>
     </Stage>
   );
 }
 export function ClaudeDemo() {
   const s = useSeconds();
-  if (s >= 30) return <Pair t={s - 30} />;
-  const ops = s >= 18;
+  if (s >= 42) return <Kit t={s - 42} />;
   return (
     <Stage dark grid>
-      {s < 14 || ops ? <Chat ops={ops} t={ops ? s - 18 : s} /> : <Kit t={s - 14} />}
+      <Chat t={s >= 24 ? s - 24 : s} ops={s >= 24} />
     </Stage>
   );
 }

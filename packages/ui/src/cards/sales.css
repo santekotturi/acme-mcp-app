@@ -12,8 +12,7 @@
 .sx header,
 .sx-inline,
 .sx-insight,
-.sx nav,
-.sx nav span {
+.sx nav {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -37,9 +36,6 @@
   border-bottom: 1px solid var(--line);
   gap: 5px;
   flex-wrap: wrap;
-}
-.sx nav span {
-  gap: 0;
 }
 .sx nav button {
   background: transparent;
@@ -74,22 +70,6 @@
   font-size: clamp(20px, 5cqw, 31px);
   letter-spacing: -0.045em;
   line-height: 1.18;
-}
-.sx-ring {
-  display: grid;
-  place-items: center;
-  width: clamp(72px, 20cqw, 118px);
-  aspect-ratio: 1;
-  border-radius: 100%;
-  flex: none;
-}
-.sx-ring b {
-  width: 72%;
-  aspect-ratio: 1;
-  border-radius: 100%;
-  display: grid;
-  place-items: center;
-  background: var(--bg);
 }
 .sx-metrics {
   display: grid;
@@ -133,7 +113,7 @@
 }
 .sx-rank {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 1fr;
   align-items: center;
   gap: 16px;
 }
@@ -238,5 +218,188 @@
   }
   .sx header small {
     display: none;
+  }
+}
+.sx-stack {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sx-map {
+  position: relative;
+}
+.sx-map output {
+  position: absolute;
+  right: 12px;
+  top: 14px;
+  font-weight: 600;
+}
+.sx-map svg {
+  max-height: 224px;
+}
+
+.sx-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 5px 0;
+}
+.sx-actions.sx-insight {
+  padding: 12px;
+}
+.sx .sx-primary {
+  background: #ff6a32;
+  color: #181818;
+  font-weight: 650;
+}
+.sx button[disabled] {
+  opacity: 0.67;
+  cursor: default;
+}
+.sx input {
+  accent-color: #ef5c25;
+}
+.sx input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+}
+.sx textarea {
+  resize: vertical;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  font: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: inherit;
+}
+.sx-actions button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+.sx-heat {
+  display: flex;
+  gap: 3px;
+}
+
+.sx .sx-months {
+  grid-template-columns: 1.5fr 0.7fr 2fr 0.8fr;
+}
+.sx-heat i,
+.sx-heat b {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  min-height: 28px;
+  font-style: normal;
+  font-weight: 600;
+  border-radius: 5px;
+}
+.sx-board {
+  background: #122629;
+  color: white;
+  padding: clamp(16px, 5cqw, 32px);
+  border-radius: 15px;
+}
+.sx-board b,
+.sx-board span {
+  color: #a1f9cf;
+}
+.sx-board span {
+  font-size: clamp(29px, 7cqw, 46px);
+  letter-spacing: -0.05em;
+  font-weight: 700;
+}
+.sx-board strong {
+  font-size: clamp(17px, 4cqw, 24px);
+}
+.sx-board button {
+  justify-self: start;
+  background: transparent;
+  border-color: #a1f9cf;
+  color: #a1f9cf;
+}
+@container (min-width:555px) {
+  .sx-regions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sx-regions [data-block='metrics'] {
+    grid-column: 1/-1;
+  }
+  .sx-regions .sx-map svg {
+    height: 156px;
+  }
+  .sx-regions .sx-rank {
+    height: 100%;
+  }
+  .sx-regions .sx-map output {
+    font-size: 11px;
+    top: 38px;
+  }
+}
+@container (max-width:420px) {
+  .sx-heat i,
+  .sx-heat b {
+    font-size: 10px;
+  }
+  .sx .sx-months {
+    grid-template-columns: 1.55fr 0.7fr 2.1fr 0.8fr;
+  }
+  .sx-map output {
+    top: 36px;
+    font-size: 11px;
+  }
+}
+
+.sx .sx-row b {
+  color: var(--text);
+}
+.sx .sx-row {
+  border-bottom: 1px solid var(--line);
+}
+.sx label.sx-row {
+  cursor: pointer;
+}
+.sx button {
+  white-space: normal;
+}
+@container (max-width:420px) {
+  .sx nav {
+    gap: 0;
+  }
+  .sx nav button {
+    font-size: 11px;
+    padding: 6px 4px;
+  }
+  .sx-inline svg {
+    display: none;
+  }
+  .sx-metrics strong {
+    font-size: clamp(14px, 4.6cqw, 20px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sx-enter > [data-block],
+  .sx-enter > .sx-block {
+    animation: sx-in 0.35s ease-out both;
+  }
+  .sx-enter > [data-block]:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .sx-enter > [data-block]:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  @keyframes sx-in {
+    from {
+      opacity: 0;
+      transform: translateY(9px);
+    }
   }
 }

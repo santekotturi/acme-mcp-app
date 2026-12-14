@@ -16,9 +16,13 @@ Use Node 22.13+ or 24 and pnpm 9. If pnpm is missing and you have Corepack, run 
 pnpm demo
 ```
 
-Open **[the local preview](http://127.0.0.1:4311/)**. Select **Explore** on the inline sales card. Try **Growth**, then **Cities**. Open **San Francisco** and use **Back** to return to the breakdown with the city tab still open. The preview shows the model summary and the card data separately. No cloud account, company data or API key is needed.
+Open **[the local preview](http://127.0.0.1:4311/)**. Click **Explore** on the inline sales card. The navigation stays in place while the controls change with each question. No cloud account, company data or API key is needed.
 
-Use the example questions to change the starting view. **CEO · Growth** shows West sales up 20.5%. **Sales ops · Cities** shows how San Francisco and Seattle contributed $78k of the $82k gain. **Mix views** adds the city table below the trend. The preview sends sample tool arguments directly. A connected agent selects those arguments from the question.
+- **CEO** — Choose **CEO · Drivers** to see which cities drove West growth. Try **CEO · What if?** and move the slider. With San Francisco flat, West sales fall from $482k to $436k and growth drops from 20.5% to 9%. Save the scenario and reopen it under **Overview**.
+- **Sales Ops** — Choose **Sales ops · Attention**, expand **Portland** and open the seven accounts that haven’t reordered. Click **Select top five**, then **Draft follow-ups**. Switch recipients, edit a draft and approve locally. No email is sent.
+- **Build your own view** — Open **Compose a view**, select up to six blocks in order and click **Show my view**. Try `insight`, `simulator` and `table` together. See the [component guide](docs/adding-a-card.md#compose-a-view-from-existing-blocks).
+
+The preview submits real tool calls with preset arguments. A connected agent chooses the arguments from the question. The card uses sample data and keeps board notes, edits and approvals in memory for the lifetime of that card. Hosts may open a new card for a follow-up.
 
 In a second terminal, run `pnpm acme sales regions --quarter 2026-Q3`. West leads with $482,000. Run `pnpm dev` for the local MCP endpoint at `http://127.0.0.1:3950/mcp`. Both use fixtures by default.
 
@@ -48,15 +52,15 @@ Edit [the company folder](packages/core/src/company/) to map your existing API, 
 
 1. A capability declares its role, validated inputs and handler. The registry checks permissions before running the handler. A change needs a preview and a separate confirmation.
 2. The MCP server advertises a report tool for each permitted report. It returns a compact summary to the model and sends the approved rows to the card in `_meta`. Plain reads can return their full result to the model, so select fields deliberately.
-3. The AI host loads one prebuilt HTML resource in a sandbox and renders the selected Preact card with fresh data. Host support and placement vary. No per-request HTML generation is needed.
+3. The AI host loads one prebuilt HTML resource in a sandbox and renders the selected Preact card with fresh data. For sales, the tool can select and order components from a validated list. Host support and placement vary. No per-request HTML generation is needed.
 
 See [architecture](docs/architecture.md), [lessons](docs/lessons.md) and [the order card](docs/media/preview.png).
 
 ## Walkthrough
 
-[![The CEO checks West growth and a sales ops lead traces the gains to individual cities in Claude](docs/media/internal-tools.gif)](docs/media/internal-tools.mp4?raw=1)
+[![A CEO models West growth and Sales Ops drafts follow-ups in the same MCP App](docs/media/internal-tools.gif)](docs/media/internal-tools.mp4?raw=1)
 
-[Watch the full 110-second tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
+[Watch the full 2:04 tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
 
 The animated Claude demo starts at 1:02. The same [sales tool](packages/core/src/capabilities/sales.ts) powers each view. See [how to compose the blocks](docs/adding-a-card.md#compose-a-view-from-existing-blocks). The host decides whether an expanded view appears beside chat or fills the screen.
 

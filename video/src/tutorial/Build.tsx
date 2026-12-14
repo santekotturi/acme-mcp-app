@@ -100,7 +100,9 @@ export function Terminal() {
     <Stage dark grid>
       <Header name="Terminal" index={2} dark />
       <div style={{...pos(142, 170), ...title(81)}}>Test the ranking in the CLI.</div>
-      <div style={{...pos(0, 320, 1920, 720), background: 'radial-gradient(ellipse,#ff621c75,transparent 64%)'}} />
+      <div
+        style={{...pos(0, 320, 1920, 720), background: 'radial-gradient(ellipse,#ff621c75,transparent 64%)'}}
+      />
       <Window
         name="~/acme"
         style={{
@@ -286,22 +288,31 @@ export function Outro() {
         <div style={{opacity: 1 - exit, transform: `translateY(${-72 * exit}px)`}}>
           <div
             style={{
-              ...pos(138, 269, 1200),
-              ...title(108),
+              ...pos(138, 205, 1200),
+              ...title(98),
               transform: `scale(${0.94 + 0.05 * glide(s, 0, 3)})`,
               transformOrigin: 'left',
             }}
           >
-            Keep the logic.
+            Your questions
             <br />
-            <div style={{...italic, fontSize: 139, color: '#ff6a34', ...lift(s, 0.8)}}>
-              Let the question
+            change every day.
+            <br />
+            <div style={{...italic, fontSize: 122, color: '#ff6a34', ...lift(s, 0.8)}}>
+              Now your interface
               <br />
-              shape the UI.
+              can too.
             </div>
           </div>
           <div
-            style={{...pos(145, 855), ...row, gap: 21, fontSize: 38, letterSpacing: '-.036em', ...lift(s, 2.67)}}
+            style={{
+              ...pos(145, 855),
+              ...row,
+              gap: 21,
+              fontSize: 38,
+              letterSpacing: '-.036em',
+              ...lift(s, 2.67),
+            }}
           >
             <Bars size={33} /> Start with one question your team asks every week.
           </div>
@@ -344,7 +355,9 @@ function AgentSetup({t}: {t: number}) {
             strokeDashoffset={1 - glide(t, 0.76, 0.44)}
           />
         </svg>
-        <span style={{...lift(t, 1.15, 16), fontFamily: mono, color: mint, fontSize: 46, letterSpacing: '-.035em'}}>
+        <span
+          style={{...lift(t, 1.15, 16), fontFamily: mono, color: mint, fontSize: 46, letterSpacing: '-.035em'}}
+        >
           github.com/santekotturi/acme-mcp-app
         </span>
       </div>

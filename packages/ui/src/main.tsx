@@ -85,7 +85,7 @@ function Root() {
   }, []);
 
   if (error) return <div class="empty">{error}</div>;
-  if (loading || !view)
+  if (!view || (loading && !(view.kind === 'report' && view.data.explorer)))
     return (
       <div class="sx-loading" role="status" aria-busy="true">
         Loading report…
@@ -107,6 +107,7 @@ function Root() {
         return (
           <Sales
             explorer={view.data.explorer}
+            loading={loading}
             host={{ ...host, fullscreen, setFullscreen: canSwitch ? setFullscreen : undefined }}
           />
         );

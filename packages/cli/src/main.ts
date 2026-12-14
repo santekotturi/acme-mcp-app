@@ -56,6 +56,7 @@ const kebab = (s: string): string => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCas
 function coerce(prop: JsonProp, raw: string): unknown {
   const type = Array.isArray(prop.type) ? prop.type[0] : prop.type;
   if (type === 'number' || type === 'integer') return Number(raw);
+  if (type === 'array') return raw.split(',').map((part) => part.trim());
   if (type === 'boolean') return raw !== 'false';
   return raw;
 }

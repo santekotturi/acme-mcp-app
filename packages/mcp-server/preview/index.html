@@ -23,6 +23,11 @@
       button { cursor: pointer; }
       @media (max-width: 960px) { body { grid-template-columns: 1fr; } main { padding: 16px; } }
       #examples {display:flex;flex-wrap:wrap;gap:8px;max-width:720px;width:100%}
+      #examples details {width:100%;margin:8px 0}
+      #examples summary {cursor:pointer;font-weight:600}
+      #examples details div {display:flex;flex-wrap:wrap;gap:6px}
+      #examples details>button {margin-top:12px;background:#ff6a32;color:#181818}
+      #examples button:disabled {opacity:.54;cursor:default}
       #examples[hidden] {display:none}
       button[aria-pressed=true] {background:#ff64221a;border-color:#ec652f}
       #answer {max-width:720px;width:100%;font-size:16px}

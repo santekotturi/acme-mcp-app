@@ -15,7 +15,7 @@ const scenes: [React.FC, number][] = [
   [Rule, 8],
   [Terminal, 8],
   [Route, 8],
-  [ClaudeDemo, 36],
+  [ClaudeDemo, 50],
   [Outro, 12],
 ];
 export const FRAMES = scenes.reduce((n, [, d]) => n + d * 30, 0);
@@ -46,7 +46,7 @@ export function Tutorial() {
           </Sequence>
         );
       })}
-      {[6, 18, 38, 54, 76, 92, 98].map((at) => (
+      {[6, 18, 38, 54, 86, 104, 112].map((at) => (
         <Sequence key={at} from={at * 30 - 8} durationInFrames={17} premountFor={6}>
           <Wipe />
         </Sequence>

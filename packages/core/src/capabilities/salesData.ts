@@ -36,4 +36,19 @@ export const share = Math.round((100 * topGain) / westSeries.delta);
 export const money = (k: number) => '$' + k + 'k';
 export const followUp = 'How much did the West grow YoY?';
 export const opsQuestion = 'Which cities drove growth in the West?';
-export const salesSnapshot = {markets, months, westSeries, regions, total, topGain, share};
+const owners: Record<string, string> = { 'San Francisco': 'Maya', Seattle: 'Leo', 'Los Angeles': 'June', Portland: 'Ari' };
+// Portland customers with no Q3 repeat order, largest previous order first.
+export const accounts = (
+  [
+    ['Cedar Supply', 'Sam', 'Jun 12', 8400, 'linen collection'],
+    ['Northline', 'Kai', 'May 29', 7200, 'sample kit'],
+    ['Fern Studio', 'Lena', 'Jun 04', 6150, 'oak display'],
+    ['Peak Goods', 'Noah', 'Apr 21', 5300, 'travel range'],
+    ['Stone & Co.', 'Ada', 'May 14', 4800, 'stoneware set'],
+    ['Elm Market', 'Theo', 'Jun 09', 3500, 'spring collection'],
+    ['Fieldwork', 'Ivy', 'Apr 17', 2800, 'starter pack'],
+  ] as const
+)
+  .map(([name, contact, last, amount, product]) => ({ name, contact, last, amount, product, owner: owners.Portland! }))
+  .sort((a, b) => b.amount - a.amount);
+export const salesSnapshot = { markets, months, westSeries, regions, total, topGain, share, owners, accounts };

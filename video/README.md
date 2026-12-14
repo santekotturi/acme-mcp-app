@@ -4,8 +4,8 @@ Two editable [Remotion](https://www.remotion.dev) cuts share this project. Both 
 
 ## README tutorial
 
-`Tutorial` is a 110-second concept walkthrough. The dashboards, Claude Code session, regional sales commands
-and Claude side panel are animations with illustrative Q3 sales data. The starter includes the sales ranking and West drill-down alongside the late-orders card.
+`Tutorial` is a 124-second concept walkthrough. The dashboards, Claude Code session, regional sales commands
+and Claude side panel are animations with illustrative Q3 sales data. The starter includes the sales ranking, city drill-down, scenario model and draft review alongside the late-orders card.
 The conflicting artifact totals are intentional. The tutorial then uses a single dataset throughout.
 
 ```bash
@@ -14,7 +14,7 @@ pnpm install --ignore-workspace
 pnpm render:readme     # builds the score, renders Tutorial and refreshes both README assets
 ```
 
-The README uses [the 110-second MP4](../docs/media/internal-tools.mp4?raw=1) and a [33-second preview](../docs/media/internal-tools.gif) of the Claude interaction. The export needs FFmpeg and ffprobe. Commit both files together after updating the video.
+The README uses [the 124-second MP4](../docs/media/internal-tools.mp4?raw=1) and a [47-second preview](../docs/media/internal-tools.gif) of the Claude interaction. The export needs FFmpeg and ffprobe. Commit both files together after updating the video.
 
 To export only the master, run `pnpm render:tutorial`. To regenerate the README files from an existing master, run `bash scripts/readme-media.sh out/internal-tools.mp4` from this directory. Adjust the frame count and preview timestamps in the script if the tutorial timing changes.
 
@@ -24,10 +24,10 @@ the stereo music and sound effects locally in `public/tutorial.wav`. Regenerate 
 - Edit scene order and durations in `src/tutorial/Tutorial.tsx` and matching sound cues in `scripts/score.mjs`.
 - Adjust type, colors, camera helpers and the animated wireframe in `src/tutorial/Design.tsx`.
 - Edit the opening in `src/tutorial/Opening.tsx` and `src/tutorial/Dashboard.tsx` and steps 1–3 in `src/tutorial/Build.tsx`.
-- Steps 4–5 in `src/tutorial/ClaudeDemo.tsx` run from 1:02 to 1:38. A CEO expands an inline ranking and asks for West growth. At 1:16 the components separate. At 1:20 sales ops asks about cities, opens a nested tab and goes back. At 1:32 the two answers appear together.
+- Steps 4–5 in `src/tutorial/ClaudeDemo.tsx` run from 1:02 to 1:52. The CEO opens an inline card, inspects the West, models flat San Francisco sales and saves a board summary. At 1:26 Sales Ops investigates Portland and reviews five sample drafts. At 1:44 the components come together in two layouts.
   The side panel illustrates one host layout. The host controls card placement.
   The charts in `src/tutorial/SalesBlocks.tsx`, the terminal and the working starter share [one monthly sample](../packages/core/src/capabilities/salesData.ts) through `src/tutorial/sales.ts`. Keep the repository structure when rendering.
-- The closing animation in `src/tutorial/Build.tsx` invites viewers to give their agent the repository link at 1:44.
+- The closing animation in `src/tutorial/Build.tsx` invites viewers to give their agent the repository link at 1:58.
   If you fork the starter, update the URL in `AgentSetup` before rendering.
 
 ## Original timeline
