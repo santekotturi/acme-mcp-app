@@ -60,9 +60,9 @@ See [architecture](docs/architecture.md), [lessons](docs/lessons.md) and [the or
 
 [![A CEO models West growth and Sales Ops drafts follow-ups in the same MCP App](docs/media/internal-tools.gif)](docs/media/internal-tools.mp4?raw=1)
 
-[Watch the full 2:04 tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
+[Watch the full 1:56 tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
 
-The animated Claude demo starts at 1:02. The same [sales tool](packages/core/src/capabilities/sales.ts) powers each view. See [how to compose the blocks](docs/adding-a-card.md#compose-a-view-from-existing-blocks). The host decides whether an expanded view appears beside chat or fills the screen.
+The animated Claude demo starts at 0:46. Skip to 1:36 for [custom connector setup and iPhone examples](docs/connect.md#where-interactive-cards-work). The same [sales tool](packages/core/src/capabilities/sales.ts) powers each view. See [how to compose the blocks](docs/adding-a-card.md#compose-a-view-from-existing-blocks). The host decides whether an expanded view appears beside chat or fills the screen.
 
 ## Development
 

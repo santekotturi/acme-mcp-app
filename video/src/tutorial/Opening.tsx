@@ -429,7 +429,7 @@ export function Turn() {
             <span style={{...italic, fontSize: 171}}>MCP App.</span>
           </div>
           <div style={{...pos(143, 756), ...row, gap: 16, fontSize: 36, letterSpacing: '-.04em', ...lift(s, 3.41)}}>
-            <Bars size={29} /> From the terminal to a chart in chat.
+            <Bars size={29} /> One metric. Two different questions.
           </div>
         </>
       )}

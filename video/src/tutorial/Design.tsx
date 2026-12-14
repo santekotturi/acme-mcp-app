@@ -114,9 +114,9 @@ export function Header({name, index, dark = false}: {name: string; index?: numbe
       </div>
       {index !== undefined && (
         <div style={{...row, gap: 24}}>
-          STEP 0{index} / 05
+          STEP 0{index} / 03
           <div style={{...row, gap: 7}}>
-            {[1, 2, 3, 4, 5].map((i) => (
+            {[1, 2, 3].map((i) => (
               <div
                 key={i}
                 style={{

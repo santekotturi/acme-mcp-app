@@ -379,7 +379,7 @@ function Chat({t, ops}: {t: number; ops: boolean}) {
           background: 'radial-gradient(ellipse at 76% 54%,#ed5a2666,transparent 67%)',
         }}
       />
-      <Header name={ops ? 'Sales Ops Lead   /   Claude' : 'CEO   /   Claude'} index={ops ? 5 : 4} dark />
+      <Header name={ops ? 'Sales Ops Lead   /   Claude' : 'CEO   /   Claude'} index={ops ? 3 : 2} dark />
       <div style={{...pos(120, 135), ...title(64), ...lift(t, at === 0 ? -0.5 : at, 20)}}>{headline}</div>
       <div style={{...pos(1385, 158, 410), ...label, textAlign: 'right', color: mint, ...lift(t, at, 12)}}>
         {pieces}
