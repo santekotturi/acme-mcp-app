@@ -145,8 +145,8 @@ export function Hook() {
 
 // Requests arrive faster and faster. The last one waits until the Claude demo.
 const requests = [
-  {at: 0, text: 'How much did we sell?'},
-  {at: 1.2, text: 'How much did we refund?'},
+  {at: 0, text: 'What were Q3 sales?'},
+  {at: 1.2, text: 'How much went to refunds?'},
   {at: 2.2, text: 'And partial refunds?'},
   {at: 3, text: 'Which orders ran late?'},
   {at: 3.65, text: 'Which went missing?'},
@@ -164,16 +164,18 @@ export function Bloat() {
   return (
     <Stage grid>
       <Header name="Before AI" />
-      <div style={{...pos(112, 340), ...title(92), opacity: 1 - change, transform: `translateY(${-80 * change}px)`}}>
-        We built a view
-        <div style={{...italic, fontSize: 114}}>for every question.</div>
+      <div style={{...pos(112, 285), ...title(89), opacity: 1 - change, transform: `translateY(${-80 * change}px)`}}>
+        At a startup,
+        <br />
+        every question
+        <div style={{...italic, fontSize: 114}}>gets its own view.</div>
       </div>
       <div style={{...pos(112, 265), ...title(86), opacity: change, transform: `translateY(${65 * (1 - change)}px)`}}>
         The questions
         <br />
-        changed faster
+        change faster
         <div style={{...italic, fontSize: 109}}>than the dashboard.</div>
-        <div style={{...title(56), marginTop: 70, ...lift(s, 4.12, 32), color: '#d73e0a'}}>The old views piled up.</div>
+        <div style={{...title(56), marginTop: 70, ...lift(s, 4.12, 32), color: '#d73e0a'}}>Old views pile up.</div>
       </div>
       {views.map(({at}, i) => {
         const on = i ? ease(s, at + 0.08, 0.46) : 1;
