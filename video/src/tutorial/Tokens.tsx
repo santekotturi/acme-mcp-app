@@ -22,7 +22,6 @@ import counts from './tokens.json';
 const num = (n: number) => n.toLocaleString('en-US');
 const entries = [
   ['Raw CLI', counts.rawCli],
-  ['Grouped CLI', counts.groupedCli],
   ['MCP App', counts.app],
 ] as const;
 
@@ -120,7 +119,7 @@ function Totals({t}: {t: number}) {
         Same four regions. <span style={{...italic, fontSize: 103, color: '#ff784a'}}>Same answer.</span>
       </div>
       <div style={{...pos(111, 355, 633, 480), ...lift(t, 0.26, 20)}}>
-        <div style={{...label, color: '#d0d0cf', fontSize: 27}}>MCP APP / VS. RAW CLI</div>
+        <div style={{...label, color: '#d0d0cf', fontSize: 27}}>MCP APP VS. RAW CLI</div>
         <div style={{...pos(-10, 61), ...title(217), letterSpacing: '-.085em', color: mint, whiteSpace: 'nowrap'}}>
           {(counts.reduction * settle).toFixed(1)}
           <span style={{fontSize: 146}}>%</span>
@@ -140,7 +139,8 @@ function Totals({t}: {t: number}) {
           ))}
         </div>
         {entries.map(([name, stats], i) => {
-          const at = 0.23 + i * 0.61;
+          const at = 0.23 + i * 1.22;
+          const isApp = stats === counts.app;
           return (
             <div
               key={name}
@@ -148,24 +148,24 @@ function Totals({t}: {t: number}) {
                 ...row,
                 ...lift(t, at, 20),
                 position: 'relative',
-                height: 132,
+                height: 194,
                 padding: '0 30px',
-                background: i === 2 ? '#18382f' : '#ffffff08',
+                background: isApp ? '#18382f' : '#ffffff08',
                 borderTop: '2px solid #ffffff29',
-                color: i === 2 ? mint : paper,
+                color: isApp ? mint : paper,
               }}
             >
-              <div style={{...title(44), flex: 1}}>{name}</div>
+              <div style={{...title(51), flex: 1}}>{name}</div>
               {[stats.input, stats.output, stats.total].map((v, j) => (
                 <div
                   key={j}
                   style={{
                     fontFamily: mono,
-                    fontSize: 45,
+                    fontSize: 49,
                     width: 190,
                     letterSpacing: '-.05em',
                     textAlign: 'right',
-                    color: j === 2 && i === 0 ? '#ff865e' : undefined,
+                    color: j === 2 && !isApp ? '#ff865e' : undefined,
                   }}
                 >
                   {num(v)}
@@ -173,8 +173,8 @@ function Totals({t}: {t: number}) {
               ))}
               <div
                 style={{
-                  ...pos(0, 125, ((975 * stats.total) / counts.rawCli.total) * ease(t, at, 0.8), 6),
-                  background: i === 0 ? pop : mint,
+                  ...pos(0, 187, ((975 * stats.total) / counts.rawCli.total) * ease(t, at, 0.8), 6),
+                  background: isApp ? mint : pop,
                 }}
               />
             </div>
