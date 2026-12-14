@@ -16,7 +16,9 @@ Use Node 22.13+ or 24 and pnpm 9. If pnpm is missing and you have Corepack, run 
 pnpm demo
 ```
 
-Open **[the local preview](http://127.0.0.1:4311/)**. Select **West** to see cities, compare with the previous period, or switch to the late-orders card. The panel shows what the model reads and what the card receives. No cloud account, company data or API key is needed.
+Open **[the local preview](http://127.0.0.1:4311/)**. Select **Explore** on the inline sales card. Try **Growth**, then **Cities**. Open **San Francisco** and use **Back** to return to the breakdown with the city tab still open. The preview shows the model summary and the card data separately. No cloud account, company data or API key is needed.
+
+Use the example questions to change the starting view. **CEO · Growth** shows West sales up 20.5%. **Sales ops · Cities** shows how San Francisco and Seattle contributed $78k of the $82k gain. **Mix views** adds the city table below the trend. The preview sends sample tool arguments directly. A connected agent selects those arguments from the question.
 
 In a second terminal, run `pnpm acme sales regions --quarter 2026-Q3`. West leads with $482,000. Run `pnpm dev` for the local MCP endpoint at `http://127.0.0.1:3950/mcp`. Both use fixtures by default.
 
@@ -52,11 +54,11 @@ See [architecture](docs/architecture.md), [lessons](docs/lessons.md) and [the or
 
 ## Walkthrough
 
-[![Claude opens the Q3 sales report, drills into West by city and compares sales with last year](docs/media/internal-tools.gif)](docs/media/internal-tools.mp4?raw=1)
+[![The CEO checks West growth and a sales ops lead traces the gains to individual cities in Claude](docs/media/internal-tools.gif)](docs/media/internal-tools.mp4?raw=1)
 
-[Watch the full 94-second tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
+[Watch the full 110-second tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
 
-The animation shows how the same sales calculation powers `acme sales regions` and an interactive report in Claude. Try it with `pnpm demo` and select **West** to explore the sample data.
+The animated Claude demo starts at 1:02. The same [sales tool](packages/core/src/capabilities/sales.ts) powers each view. See [how to compose the blocks](docs/adding-a-card.md#compose-a-view-from-existing-blocks). The host decides whether an expanded view appears beside chat or fills the screen.
 
 ## Development
 

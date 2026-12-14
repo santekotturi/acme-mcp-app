@@ -1,3 +1,4 @@
+import type { SalesExplorer } from './capabilities/sales.ts';
 import { displayValue } from './display.ts';
 import { z } from 'zod';
 import { defineCapability, type CapabilityContext, type CapabilityDef } from './define.ts';
@@ -15,6 +16,7 @@ export interface Report {
   title: string;
   unit: 'number' | 'USD' | 'percent';
   rows: ReportRows;
+  explorer?: SalesExplorer;
 }
 
 export function defineReport<I extends z.ZodObject>(def: {

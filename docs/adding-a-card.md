@@ -4,6 +4,28 @@ See the [official MCP Apps guides and starter code map](mcp-apps/README.md) for 
 
 For rankings, comparisons and expandable detail rows, use [the report generator](customize.md). It creates the tool and routing automatically. The steps below are for a specialized interface.
 
+## Compose a view from existing blocks
+
+Run `pnpm demo` and choose **Mix views**. It calls `sales_regions` with `{"focus":"growth","include":"table"}`. The server returns the same sales figures with an ordered list of components. The app renders the requested blocks in order. These commands exercise the same sample without a chat client.
+
+```sh
+pnpm acme sales regions --focus growth
+pnpm acme sales regions --focus cities
+pnpm acme sales regions --focus growth --include table --json
+```
+
+| Question | Focus | Default blocks |
+| --- | --- | --- |
+| Which region led Q3 sales? | `regions` | Metrics and regional ranking |
+| How much did the West grow year over year? | `growth` | Metrics and monthly trend |
+| Which cities drove West growth? | `cities` | Contribution bar, city table and summary |
+
+The [sales capability](../packages/core/src/capabilities/sales.ts) limits `include` to one additional block, skips duplicates and derives a short answer for the model. The [sales view](../packages/ui/src/cards/Sales.tsx) maps block names to components. Each city reuses the metrics and trend with a different series. Switching tabs and going back use the current result. The [runtime](../packages/ui/src/main.tsx) shows a loading state while it waits for a tool result. Expanding requests fullscreen when the host offers it. Hosts decide the layout, and exploration works inline too.
+
+For your own domain, start with the [generic report](customize.md). If you need composition, define a small enum of supported questions and blocks, validate each input, and map those names to trusted components. Keep the data scoped to the signed-in person before returning it. The CEO and sales ops labels illustrate questions. Both examples use the same sales permission. Never let a requested view or job title grant access. The sample uses thousands of USD in the chart snapshot and dollars in the generic report rows.
+
+## Build a new card
+
 Say people keep asking "which customers have the most open orders?" Here is the whole path, using `late_orders` as the
 model to copy.
 

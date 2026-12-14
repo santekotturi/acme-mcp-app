@@ -116,6 +116,26 @@ describe('sales report', () => {
     await client.close();
   });
 
+  it('composes views from the question and keeps monthly data in the card', async () => {
+    const { client } = await connect(['sales']);
+    const ask = (args: Record<string, unknown>) => client.callTool({ name: 'sales_regions', arguments: args });
+    const growth = await ask({ focus: 'growth', include: 'table' });
+    const cities = await ask({ focus: 'cities' });
+    const read = (res: typeof growth) => (res._meta as Record<string, Extract<AcmeView, { kind: 'report' }>>)[VIEW_META_KEY]!.data.explorer!;
+    expect(read(growth).layouts.growth).toEqual(['metrics', 'trend', 'table']);
+    expect(read(cities).layouts.growth).toEqual(['metrics', 'trend']);
+    expect(read(cities).layouts.cities).toEqual(['mix', 'table', 'insight']);
+    expect(read(cities).snapshot).toEqual(read(growth).snapshot);
+    expect(read(cities).snapshot.westSeries).toMatchObject({value: 482, previous: 400, delta: 82});
+    expect(firstText(growth)).toContain('20.5%');
+    expect(firstText(cities)).toContain('95%');
+    expect(JSON.stringify([cities.content, cities.structuredContent])).not.toContain('prior');
+    expect(read(await ask({focus:'cities',include:'table'})).layouts.cities).toEqual(['mix','table','insight']);
+    expect((await ask({include:'unregistered'})).isError).toBe(true);
+    expect((await ask({role:'admin'})).isError).toBe(true);
+    await client.close();
+  });
+
   it('omits unauthorized reports from discovery and refuses direct invocation', async () => {
     const { client } = await connect(['viewer']);
     expect((await client.listTools()).tools.map(t => t.name)).not.toContain('sales_regions');

@@ -1,12 +1,12 @@
 # Building with MCP Apps
 
-**Start with the [stable MCP Apps specification](upstream/specification/2026-01-26/apps.mdx) and the [SDK v2 quickstart](upstream/docs/quickstart.md).** The spec defines the protocol. The quickstart shows how to implement it. For a working example in this repository, run `pnpm demo` and select **West** in the sales report.
+**Start with the [stable MCP Apps specification](upstream/specification/2026-01-26/apps.mdx) and the [SDK v2 quickstart](upstream/docs/quickstart.md).** The spec defines the protocol. The quickstart shows how to implement it. For a working example in this repository, run `pnpm demo` and select **Explore** in the sales report.
 
 The files under [upstream](upstream/) come from the Model Context Protocol project. This index and the implementation notes below describe this starter. The starter pins [`@modelcontextprotocol/ext-apps` 2.0.4](../../packages/mcp-server/package.json). The general build guide uses older `@modelcontextprotocol/sdk` imports. Follow the v2 quickstart for package names and keep this repository's pnpm setup.
 
 ## Follow one question through the code
 
-Ask “Which region led Q3 sales?” The sample answer is **West, $482,000**. Select **Compare with previous period** to see the change from $400,000 to $482,000, or **20.5%**. The video illustrates this comparison as a follow-up in chat.
+Ask “Which region led Q3 sales?” The sample answer is **West, $482,000**. Select **Growth** to see the change from $400,000 to $482,000, or **20.5%**. The video illustrates this comparison as a follow-up in chat.
 
 | Step | Where to look | What to check |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Ask “Which region led Q3 sales?” The sample answer is **West, $482,000**. Se
 | Advertise the tool | [Server registration](../../packages/mcp-server/src/server.ts) | The tool `sales_regions` points to the HTML resource through `_meta.ui.resourceUri`. Include a useful text answer for clients without UI support. |
 | Serve the view | [UI resource](../../packages/mcp-server/src/ui.ts) | The URI matches `ui://acme/app.html`. The resource returns the built HTML with MIME type `text/html;profile=mcp-app`. Review the content security policy before loading external content. |
 | Deliver the result | [View contract](../../packages/ui/src/view.ts) and [card runtime](../../packages/ui/src/main.tsx) | The app registers handlers before connecting. It receives the tool result and renders the view selected by `_meta["acme/view"].kind`. That key and the single HTML bundle are starter conventions. |
-| Handle interaction | [Report](../../packages/ui/src/cards/Report.tsx) and [late orders](../../packages/ui/src/cards/LateOrders.tsx) | The West drill-down uses rows already delivered. The refund example calls the server. The server checks permission and a single-use token even for an app-only tool. |
+| Handle interaction | [Sales views](../../packages/ui/src/cards/Sales.tsx), [generic report](../../packages/ui/src/cards/Report.tsx) and [late orders](../../packages/ui/src/cards/LateOrders.tsx) | The West drill-down uses rows already delivered. The refund example calls the server. The server checks permission and a single-use token even for an app-only tool. |
 | Verify host behavior | [Preview host](../../packages/mcp-server/preview/host.ts), [server tests](../../packages/mcp-server/test/server.test.ts) and [workspace setup](../connect.md) | Try the dark, narrow layout and an account without write access. Test a real client too. Placement and optional features depend on the host. |
 
 For custom interactions, follow [adding a card](../adding-a-card.md). Run `pnpm build && pnpm check && pnpm test` after changes. Compare `pnpm acme sales regions --quarter 2026-Q3` with the card before replacing the sample.

@@ -60,7 +60,8 @@ const CARD_NOTE = 'A card showing this is on screen. Do not restate it: reply in
 
 const text = (t: string, extra: Partial<CallToolResult> = {}): CallToolResult => ({ content: [{ type: 'text', text: t }], ...extra });
 
-const reportSummary = ({ rows, unit }: Report) => {
+const reportSummary = ({ rows, unit, explorer }: Report) => {
+  if (explorer) return explorer.summary;
   const first = rows[0];
   return first ? first.label + ' leads at ' + displayValue(first.value, unit) + '.' : 'No results.';
 };

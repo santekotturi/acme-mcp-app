@@ -1,7 +1,7 @@
 // Original 120 BPM cue. All tones, drums and interface sounds are synthesized here.
 import {mkdirSync, writeFileSync} from 'node:fs';
 const hz = 48000,
-  duration = 94,
+  duration = 110,
   frames = hz * duration,
   tau = Math.PI * 2;
 const L = new Float32Array(frames),
@@ -107,8 +107,8 @@ const harmony = [
 for (let bar = 0; bar < duration / 2; bar++) {
   const t = bar * 2,
     [root, ...chord] = harmony[bar === duration / 2 - 1 ? 0 : bar % 4];
-  const sparse = (t >= 13 && t < 18) || (t >= 54 && t < 58) || (t >= 72 && t < 76) || t >= 82;
-  const full = (t >= 18 && t < 38) || (t >= 46 && t < 54) || (t >= 62 && t < 72) || (t >= 76 && t < 82);
+  const sparse = (t >= 13 && t < 18) || (t >= 54 && t < 58) || (t >= 76 && t < 80) || t >= 98;
+  const full = (t >= 18 && t < 38) || (t >= 46 && t < 54) || (t >= 62 && t < 76) || (t >= 80 && t < 98);
   chord.forEach((n, i) => {
     const f = midi(n),
       pan = (i - 1.5) * 0.37;
@@ -148,8 +148,8 @@ for (let bar = 0; bar < duration / 2; bar++) {
     key(t + beat, chord[melody[i]] + 12, (i === 0 ? 0.078 : 0.055) * (sparse ? 0.65 : 1), i % 2 ? 0.27 : -0.24, 0.19),
   );
 }
-for (const at of [3, 6, 13, 18, 25, 27.1, 29.25, 32, 35, 38, 46, 54, 58, 62, 67, 72, 78.75, 82, 88]) sweep(at);
-for (const at of [3, 35, 62, 82, 88, 92]) {
+for (const at of [3, 6, 13, 18, 25, 27.1, 29.25, 32, 35, 38, 46, 54, 58, 62, 67.76, 73.46, 76, 80, 83.1, 86, 89.78, 92, 98, 104]) sweep(at);
+for (const at of [3, 35, 62, 76, 80, 92, 98, 104, 108]) {
   [62, 69, 76].forEach((n, i) => key(at + 0.067 * i, n, 0.092, -0.2 + i * 0.2, 0.54));
 }
 for (const [start, count, gap] of [
@@ -162,8 +162,9 @@ for (const [start, count, gap] of [
   [20.35, 79, 0.055],
   [27.12, 27, 0.062],
   [46.38, 36, 0.057],
-  [62.32, 27, 0.063],
-  [76.06, 28, 0.053],
+  [62.2, 26, 0.074],
+  [70.7, 32, 0.048],
+  [80.2, 37, 0.052],
 ]) {
   for (let i = 0; i < count; i++) {
     const at = start + i * gap + noise() * 0.014;
@@ -171,12 +172,12 @@ for (const [start, count, gap] of [
     add(at, 0.052, 0.06, noise() * 0.3, (t) => env(t, 0.00035, 0.007) * sin((510 + 92 * (i % 4)) * t));
   }
 }
-for (const at of [10.5, 19.9, 25, 27.1, 29.22, 38.55, 40.65, 42.75, 48.7, 55.25, 64.9, 74, 78.04, 89.25]) {
+for (const at of [10.5, 19.9, 25, 27.1, 29.22, 38.55, 40.65, 42.75, 48.7, 55.25, 64.54, 67.76, 72.63, 82.54, 85.98, 89.78, 105.25]) {
   tick(at, 0.115, 0, 0.014);
   key(at, 76, 0.09, 0.16, 0.04);
   key(at + 0.046, 69, 0.105, -0.17, 0.045);
 }
-for (const at of [49, 66.65, 74.27, 78.75]) {
+for (const at of [49, 65.4, 68.5, 73.46, 84.05, 86.53, 94]) {
   key(at, 76, 0.12, -0.14, 0.23);
   key(at + 0.117, 81, 0.105, 0.2, 0.35);
 }

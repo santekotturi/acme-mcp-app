@@ -5,6 +5,8 @@ import { LateOrdersCard } from './LateOrders.tsx';
 
 /** What a card can do besides drawing: call a tool on this server, or put a message in the chat for the model. */
 export interface CardHost {
+  fullscreen?: boolean;
+  setFullscreen?: (expanded: boolean) => Promise<void>;
   callTool(name: string, args: Record<string, unknown>): Promise<Record<string, unknown>>;
   ask(text: string): Promise<void>;
 }

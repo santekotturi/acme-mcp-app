@@ -22,6 +22,17 @@
       select, button { max-width: 100%; padding: 7px 10px; border: 1px solid #8887; background: transparent; color: inherit; font: inherit; border-radius: 8px; }
       button { cursor: pointer; }
       @media (max-width: 960px) { body { grid-template-columns: 1fr; } main { padding: 16px; } }
+      #examples {display:flex;flex-wrap:wrap;gap:8px;max-width:720px;width:100%}
+      #examples[hidden] {display:none}
+      button[aria-pressed=true] {background:#ff64221a;border-color:#ec652f}
+      #answer {max-width:720px;width:100%;font-size:16px}
+      @media (min-width: 1150px) {
+        body.expanded {grid-template-columns:1fr}
+        body.expanded main {display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.4fr);align-items:start;align-content:start;gap:26px}
+        body.expanded main>* {grid-column:1}
+        body.expanded iframe {grid-column:2;grid-row:1 / span 5;justify-self:center}
+        body.expanded aside {border-top:1px solid #8884}
+      }
     </style>
   </head>
   <body>
@@ -32,7 +43,9 @@
         <button id="mode"></button>
         <button id="width"></button>
       </nav>
+      <div id="examples" hidden aria-label="Sample questions"></div>
       <div class="bubble"><span id="ask"></span></div>
+      <div id="answer" role="status"></div>
       <iframe id="view" title="Card"></iframe>
     </main>
     <aside>

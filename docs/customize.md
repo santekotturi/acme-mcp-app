@@ -14,7 +14,7 @@ pnpm northstar revenue regions --period current
 pnpm preview
 ```
 
-Open [your report](http://127.0.0.1:4311/?tool=revenue_regions). Expand North, compare periods and switch to the phone width. The local fixture is deliberately small. To see the video example choose **Net sales by region · Q3 2026** and select West.
+Open [your report](http://127.0.0.1:4311/?tool=revenue_regions). Expand North, compare periods and switch to the phone width. The local fixture is deliberately small. To see the video example choose **Net sales by region · Q3 2026** and select **Explore** → **Cities** → **San Francisco**. See [how to combine existing components](adding-a-card.md#compose-a-view-from-existing-blocks).
 
 The init command sets the MCP server identity, report branding, CLI name and an alias in the root package. Existing `@acme/*` imports, the original `pnpm acme` command and the internal resource URI stay stable. Use `pnpm run northstar` if a pnpm command shadows the alias.
 
