@@ -101,6 +101,30 @@ describe('capabilities for agents', () => {
 });
 
 describe('sales report', () => {
+  it('uses one UI resource for the sales brief and selects the layout from the tool arguments', async () => {
+    const { client } = await connect(['sales']);
+    try {
+      const { tools } = await client.listTools();
+      const sales = tools.find(t => t.name === 'sales_regions');
+      expect(sales?._meta).toMatchObject({ ui: { resourceUri: 'ui://acme/app.html' } });
+      const cases = {
+        regions: ['metrics', 'map', 'ranking'],
+        scenario: ['simulator'],
+        attention: ['heatmap'],
+        accounts: ['customers'],
+        drafts: ['editor'],
+      };
+      for (const [focus, blocks] of Object.entries(cases)) {
+        const result = await client.callTool({ name: 'sales_regions', arguments: { quarter: '2026-Q3', focus } });
+        expect(result._meta).toMatchObject({
+          'acme/view': { kind: 'report', sample: true, data: { explorer: { focus, layouts: { [focus]: blocks } } } },
+        });
+      }
+    } finally {
+      await client.close();
+    }
+  });
+
   it('keeps rows out of model output on both routes', async () => {
     const { client } = await connect(['sales']);
     const card = await client.callTool({ name: 'sales_regions', arguments: { quarter: '2026-Q3' } });

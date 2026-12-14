@@ -4,7 +4,7 @@ Two editable [Remotion](https://www.remotion.dev) cuts share this project. Both 
 
 ## README tutorial
 
-`Tutorial` is a 116-second concept walkthrough. The dashboards, Claude Code session, Claude side panel, connector setup and iPhone views are animations with illustrative Q3 sales data. The starter includes the sales ranking, city drill-down, scenario model and draft review alongside the late-orders card.
+`Tutorial` is a 128-second concept walkthrough. The dashboards, Claude Code session, Claude side panel, connector setup and iPhone views are animations with illustrative Q3 sales data. The starter includes the sales ranking, city drill-down, scenario model and draft review alongside the late-orders card.
 The conflicting artifact totals are intentional. The tutorial then uses a single dataset throughout.
 
 ```bash
@@ -13,7 +13,7 @@ pnpm install --ignore-workspace
 pnpm render:readme     # builds the score, renders Tutorial and refreshes both README assets
 ```
 
-The README uses [the 116-second MP4](../docs/media/internal-tools.mp4?raw=1) and a [55-second preview](../docs/media/internal-tools.gif) of the workflows and client examples. The export needs FFmpeg and ffprobe. Commit both files together after updating the video.
+The README uses [the 128-second MP4](../docs/media/internal-tools.mp4?raw=1) and a [55-second preview](../docs/media/internal-tools.gif) of the workflows and client examples. The export needs FFmpeg and ffprobe. Commit both files together after updating the video.
 
 To export only the master, run `pnpm render:tutorial`. To regenerate the README files from an existing master, run `bash scripts/readme-media.sh out/internal-tools.mp4` from this directory. Adjust the frame count and preview timestamps in the script if the tutorial timing changes.
 
@@ -22,12 +22,13 @@ the stereo music and sound effects locally in `public/tutorial.wav`. Regenerate 
 
 - Edit scene order and durations in `src/tutorial/Tutorial.tsx` and matching sound cues in `scripts/score.mjs`.
 - Adjust type, colors, camera helpers and the animated wireframe in `src/tutorial/Design.tsx`.
-- Edit the opening in `src/tutorial/Opening.tsx` and `src/tutorial/Dashboard.tsx` and step 1 in `src/tutorial/Build.tsx`.
-- Steps 2–3 in `src/tutorial/ClaudeDemo.tsx` run from 0:46 to 1:36. The CEO opens an inline card, inspects the West, models flat San Francisco sales and saves a board summary. At 1:10 Sales Ops investigates Portland and reviews five sample drafts. At 1:28 the components come together in two layouts.
+- Edit the opening in `src/tutorial/Opening.tsx` and `src/tutorial/Dashboard.tsx` and step 1 in `src/tutorial/McpBuild.tsx`.
+- At 0:38 the example SQL illustrates a company metric. The starter uses fixtures. The tool definition links the UI bundle, the [sales brief skill](../skills/sales-brief/SKILL.md) guides the choice of arguments and the host passes the result into the app. The skill and tool excerpts are condensed for the animation.
+- Steps 2–3 in `src/tutorial/ClaudeDemo.tsx` run from 0:58 to 1:48. The CEO opens an inline card, inspects the West, models flat San Francisco sales and saves a board summary. At 1:22 Sales Ops investigates Portland and reviews five sample drafts. At 1:40 the components come together in two layouts.
   The side panel illustrates one host layout. The host controls card placement.
   The charts in `src/tutorial/SalesBlocks.tsx`, the mobile scene and the working starter share [one monthly sample](../packages/core/src/capabilities/salesData.ts) through `src/tutorial/sales.ts`. Keep the repository structure when rendering.
-- At 1:36, `src/tutorial/Clients.tsx` illustrates a custom HTTPS connector. At 1:40 Claude and T3 Code show interactive cards on iPhone. These are animated examples with a placeholder URL. See [client support and setup](../docs/connect.md#where-interactive-cards-work) before adapting the scene.
-- The closing animation in `src/tutorial/Build.tsx` invites viewers to give their agent the repository link at 1:50.
+- At 1:48, `src/tutorial/Clients.tsx` illustrates a custom HTTPS connector. At 1:52 Claude and T3 Code show interactive cards on iPhone. These are animated examples with a placeholder URL. See [client support and setup](../docs/connect.md#where-interactive-cards-work) before adapting the scene.
+- The closing animation in `src/tutorial/Build.tsx` invites viewers to give their agent the repository link at 2:02.
   If you fork the starter, update the URL in `AgentSetup` before rendering.
 
 ## Original timeline

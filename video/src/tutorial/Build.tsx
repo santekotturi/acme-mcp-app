@@ -4,87 +4,18 @@ import {
   Coil,
   Header,
   Stage,
-  Window,
-  blue,
   useSeconds,
-  ease,
   glide,
-  ink,
   italic,
   label,
   lift,
   mint,
   mono,
-  paper,
   pop,
   pos,
   row,
   title,
 } from './Design';
-
-export function Rule() {
-  const s = useSeconds(),
-    active = Math.min(2, Math.floor(s / 2.1));
-  return (
-    <Stage grid>
-      <Header name="Business logic" index={1} />
-      <div style={{...pos(128, 188), ...title(91)}}>
-        Define <span style={{...italic, fontSize: 118, color: '#d03e13'}}>net sales</span> once.
-      </div>
-      <div style={{...pos(132, 423, 600)}}>
-        {['Start with paid sales.', 'Subtract refunds.', 'Group by region.'].map((v, i) => (
-          <div
-            key={v}
-            style={{
-              ...row,
-              ...title(46),
-              gap: 20,
-              marginBottom: 42,
-              ...lift(s, 0.13 * i),
-              opacity: 0.36 + 0.64 * ease(s, i * 2.1),
-            }}
-          >
-            <div style={{...label, fontSize: 25, color: '#bb3c16'}}>0{i + 1}</div>
-            {v}
-          </div>
-        ))}
-        <div style={{...label, ...lift(s, 5.79), fontSize: 30, color: '#ae340b', marginTop: 72}}>
-          → sales.regions
-        </div>
-      </div>
-      <Window
-        name="sales.sql   /   Q3"
-        style={{
-          ...pos(750, 341, 1040, 530),
-          transform: `scale(${0.84 + 0.13 * glide(s, 0.12, 2.95) - 0.07 * glide(s, 5.7, 2)})`,
-        }}
-      >
-        <div style={{fontFamily: mono, fontSize: 32, lineHeight: '60px', paddingTop: 29}}>
-          {[
-            ['SELECT', 'region,'],
-            ['  SUM', '(paid - refunded) AS sales'],
-            ['FROM', 'q3_orders'],
-            ['WHERE', 'paid_at IS NOT NULL'],
-            ['GROUP BY', 'region'],
-            ['ORDER BY', 'sales DESC'],
-          ].map(([cmd, body], i) => (
-            <div
-              key={i}
-              style={{
-                paddingLeft: 57,
-                whiteSpace: 'pre',
-                background: [3, 1, 4][active] === i ? '#ff601730' : 'transparent',
-                borderLeft: '6px solid ' + ([3, 1, 4][active] === i ? pop : 'transparent'),
-              }}
-            >
-              <span style={{color: blue}}>{cmd}</span> {body}
-            </div>
-          ))}
-        </div>
-      </Window>
-    </Stage>
-  );
-}
 
 export function Outro() {
   const s = useSeconds();

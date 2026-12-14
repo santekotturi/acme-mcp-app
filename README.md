@@ -54,15 +54,17 @@ Edit [the company folder](packages/core/src/company/) to map your existing API, 
 2. The MCP server advertises a report tool for each permitted report. It returns a compact summary to the model and sends the approved rows to the card in `_meta`. Plain reads can return their full result to the model, so select fields deliberately.
 3. The AI host loads one prebuilt HTML resource in a sandbox and renders the selected Preact card with fresh data. For sales, the tool can select and order components from a validated list. Host support and placement vary. No per-request HTML generation is needed.
 
+**Try the skill from the video.** With the demo server connected, give a skill-aware agent [sales-brief](skills/sales-brief/SKILL.md) and ask “What if San Francisco stops growing?” The skill suggests `sales_regions` with `focus` set to `scenario`. The tool points to `ui://acme/app.html`, and the app renders the simulator. [Follow the call](docs/mcp-apps/README.md#how-the-sales-brief-skill-works) or try **CEO · What if?** in the local preview.
+
 See [architecture](docs/architecture.md), [lessons](docs/lessons.md) and [the order card](docs/media/preview.png).
 
 ## Walkthrough
 
 [![A CEO models West growth and Sales Ops drafts follow-ups in the same MCP App](docs/media/internal-tools.gif)](docs/media/internal-tools.mp4?raw=1)
 
-[Watch the full 1:56 tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
+[Watch the full 2:08 tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
 
-The animated Claude demo starts at 0:46. Skip to 1:36 for [custom connector setup and iPhone examples](docs/connect.md#where-interactive-cards-work). The same [sales tool](packages/core/src/capabilities/sales.ts) powers each view. See [how to compose the blocks](docs/adding-a-card.md#compose-a-view-from-existing-blocks). The host decides whether an expanded view appears beside chat or fills the screen.
+At 0:38 follow a sales question from business logic to a working slider. The animated Claude demo starts at 0:58. Skip to 1:48 for [custom connector setup and iPhone examples](docs/connect.md#where-interactive-cards-work). The same [sales tool](packages/core/src/capabilities/sales.ts) powers each view. See [how to compose the blocks](docs/adding-a-card.md#compose-a-view-from-existing-blocks). The host decides whether an expanded view appears beside chat or fills the screen.
 
 ## Development
 

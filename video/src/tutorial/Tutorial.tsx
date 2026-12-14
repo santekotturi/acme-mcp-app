@@ -1,7 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, Sequence, Html5Audio, staticFile} from 'remotion';
 import {Hook, Bloat, Founder, Agent, Artifacts, Turn} from './Opening';
-import {Rule, Outro} from './Build';
+import {McpBuild} from './McpBuild';
+import {Outro} from './Build';
 import {Clients} from './Clients';
 import {ClaudeDemo} from './ClaudeDemo';
 import {useSeconds, pop, pos, glide, ink} from './Design';
@@ -13,7 +14,7 @@ const scenes: [React.FC, number][] = [
   [Agent, 7],
   [Artifacts, 7],
   [Turn, 6],
-  [Rule, 8],
+  [McpBuild, 20],
   [ClaudeDemo, 50],
   [Clients, 8],
   [Outro, 12],
@@ -46,7 +47,7 @@ export function Tutorial() {
           </Sequence>
         );
       })}
-      {[6, 18, 38, 46, 70, 88, 96, 104].map((at) => (
+      {[6, 18, 38, 58, 82, 100, 108, 116].map((at) => (
         <Sequence key={at} from={at * 30 - 8} durationInFrames={17} premountFor={6}>
           <Wipe />
         </Sequence>

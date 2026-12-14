@@ -157,6 +157,7 @@ const opsFlow: Turn[] = [
 ];
 function Conversation({t, ops, open}: {t: number; ops: boolean; open: number}) {
   const turns = ops ? opsFlow : ceo;
+  const focuses = ops ? ['attention', 'accounts', 'drafts'] : ['regions', 'cities', 'scenario'];
   const w = width - rail - open * panelW,
     pad = Math.max(38, (w - 1120) / 2),
     size = Math.min(w - 74, 1152);
@@ -219,7 +220,8 @@ function Conversation({t, ops, open}: {t: number; ops: boolean; open: number}) {
                 }}
               >
                 <Icon name="tool" size={24} />
-                <span style={{fontFamily: mono}}>sales_regions</span> · Q3 2026{' '}
+                <span style={{fontFamily: mono}}>sales_regions</span> ·
+                <span style={{fontFamily: mono, color: '#a63710'}}>focus: {focuses[i]}</span>
                 {t > at + 0.53 && <span style={{color: '#078164'}}>✓</span>}
               </div>
               <div

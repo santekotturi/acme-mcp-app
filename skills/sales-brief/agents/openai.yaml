@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sales Brief"
+  short_description: "Explore the starter’s Q3 sample sales in chat"
+  default_prompt: "Use $sales-brief to show which region led Q3 in the sample data."

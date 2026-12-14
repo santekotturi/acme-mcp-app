@@ -19,6 +19,26 @@ Ask “Which region led Q3 sales?” The sample answer is **West, $482,000**. Se
 
 For custom interactions, follow [adding a card](../adding-a-card.md). Run `pnpm build && pnpm check && pnpm test` after changes. Compare `pnpm acme sales regions --quarter 2026-Q3` with the card before replacing the sample.
 
+## How the sales brief skill works
+
+The optional [sales-brief skill](../../skills/sales-brief/SKILL.md) gives the agent examples of which tool arguments fit each question. A skill is an instruction file for a compatible agent, separate from the [MCP Apps protocol](https://modelcontextprotocol.io/extensions/apps/overview). The MCP server does not install or run it. The app also works when the model picks a tool using its description alone.
+
+1. Connect the [sample server](../connect.md) with the sales role. In an agent that supports [Agent Skills](https://agentskills.io/what-are-skills), add the `skills/sales-brief` folder through its skill manager or point your agent to the file in this checkout. Keep the demo skill separate from live company reporting.
+2. Ask “What if San Francisco stops growing?” The agent can request `tools/call` with the following parameters.
+
+   ```json
+   {
+     "name": "sales_regions",
+     "arguments": { "quarter": "2026-Q3", "focus": "scenario" }
+   }
+   ```
+
+3. The tool definition advertises `_meta.ui.resourceUri` as `ui://acme/app.html`. The host can fetch that resource ahead of time with `resources/read`. The bundled app runs in a sandboxed iframe. The URI identifies the whole app. Individual components such as `simulator` are keys inside it.
+4. The server checks the sales role and invokes `sales.regions`. The host delivers the result via `ui/notifications/tool-result`. In this starter the app reads `result._meta["acme/view"].data.explorer`. Its `focus` selects `layouts.scenario`, which contains `["simulator"]`. The client uses the supplied snapshot to recalculate the projection when you move the slider.
+5. Ask for the drivers alongside the simulator. The same tool can take `"blocks": ["insight", "simulator"]` alongside the scenario focus. The app renders both in order from the same bundle. The host decides whether to reuse the view or open another one.
+
+To check the result without an agent, run `pnpm demo` and select **CEO · What if?** or **Compose a view**. The preview supplies arguments directly and exercises the tool and renderer. It does not test automatic skill discovery.
+
 ## Official specification and guides
 
 | Reference in this checkout | When to use it | Live reference |
