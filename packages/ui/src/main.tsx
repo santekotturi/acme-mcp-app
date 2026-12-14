@@ -23,8 +23,7 @@ function applyHost(ctx: McpUiHostContext | undefined): void {
   }
 }
 
-const textOf = (content: unknown): string =>
-  Array.isArray(content) ? content.map((c: { text?: string }) => c.text ?? '').join('\n') : '';
+const textOf = (content: unknown): string => (Array.isArray(content) ? content.map((c: { text?: string }) => c.text ?? '').join('\n') : '');
 
 const host: CardHost = {
   async callTool(name, args) {
@@ -66,8 +65,12 @@ function Root() {
 
   if (error) return <div class="empty">{error}</div>;
   if (!view) return <div class="empty">Loading…</div>;
-  const Card = CARDS[view.kind];
-  return <Card view={view} host={host} />;
+  switch (view.kind) {
+    case 'report':
+      return <CARDS.report view={view} host={host} />;
+    case 'late_orders':
+      return <CARDS.late_orders view={view} host={host} />;
+  }
 }
 
 render(<Root />, document.getElementById('root')!);

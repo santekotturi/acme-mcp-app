@@ -97,3 +97,19 @@ button.more { display: block; width: 100%; background: var(--panel); color: var(
   .late-by { justify-self: end; }
   .actions { grid-column: 2 / -1; justify-content: flex-start; }
 }
+
+.compare { padding: 12px 16px 0; }
+.metric { border-bottom: 1px solid var(--line); }
+.metric:last-child { border: 0; }
+.measure, .detail {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; text-align: left; width: 100%;
+  font: 500 14px/1.4 var(--font); font-variant-numeric: tabular-nums; padding: 14px 16px; border: none;
+  color: var(--text); white-space: normal; overflow-wrap: anywhere; background: transparent;
+}
+.card-head { overflow-wrap: anywhere; }
+.card-head .logo { flex-shrink: 0; }
+button.measure:hover, button.measure[aria-expanded=true], .detail { background: var(--panel); }
+.detail { padding: 6px 16px 10px 32px; font-size: 13px; }
+.track { grid-column: 1 / -1; background: var(--line); height: 6px; border-radius: 6px; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: inherit; }
+.measure small { grid-column: 1 / -1; color: var(--dim); }

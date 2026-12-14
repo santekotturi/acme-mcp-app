@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Acme card preview</title>
+    <title>Company card preview</title>
     <style>
       :root { color-scheme: light dark; font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; }
       body { margin: 0; display: grid; grid-template-columns: 1fr 360px; min-height: 100vh; background: #f4f5f6; color: #1b1c1e; }
@@ -16,10 +16,22 @@
       aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; margin: 16px 0 6px; }
       pre { white-space: pre-wrap; word-break: break-word; background: rgba(127,127,127,.1); padding: 8px; border-radius: 6px; margin: 0 0 6px; }
       .n { font-variant-numeric: tabular-nums; font-weight: 600; }
+      main, aside { min-width: 0; }
+      nav { width: 100%; max-width: 720px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+      nav strong { margin-right: auto; font-size: 16px; }
+      select, button { max-width: 100%; padding: 7px 10px; border: 1px solid #8887; background: transparent; color: inherit; font: inherit; border-radius: 8px; }
+      button { cursor: pointer; }
+      @media (max-width: 960px) { body { grid-template-columns: 1fr; } main { padding: 16px; } }
     </style>
   </head>
   <body>
     <main>
+      <nav>
+        <strong id="company">Card preview</strong>
+        <select id="cards" aria-label="Choose a sample card"></select>
+        <button id="mode"></button>
+        <button id="width"></button>
+      </nav>
       <div class="bubble"><span id="ask"></span></div>
       <iframe id="view" title="Card"></iframe>
     </main>

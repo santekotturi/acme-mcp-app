@@ -10,15 +10,45 @@ import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/
 const params = new URLSearchParams(location.search);
 const theme = params.get('theme') === 'dark' ? 'dark' : 'light';
 const width = Number(params.get('width') ?? 720);
-const tool = params.get('tool') ?? 'late_orders';
+const catalog: { company: string; cards: { tool: string; title: string }[] } = await (await fetch('/api/cards')).json();
+document.getElementById('company')!.textContent = catalog.company + ' · Local preview';
+const tool =
+  params.get('tool') ??
+  (params.has('args') ? 'late_orders' : (catalog.cards.find((c) => c.tool === 'sales_regions')?.tool ?? 'late_orders'));
+const picker = document.getElementById('cards') as HTMLSelectElement;
+for (const card of catalog.cards) picker.add(new Option(card.title, card.tool, false, card.tool === tool));
+picker.onchange = () => {
+  params.delete('args');
+  params.set('tool', picker.value);
+  location.search = params.toString();
+};
+function cycle(id: string, label: string, key: string, value: string) {
+  const button = document.getElementById(id)!;
+  button.textContent = label;
+  button.onclick = () => {
+    params.set(key, value);
+    location.search = params.toString();
+  };
+}
+cycle('mode', theme === 'dark' ? 'Light' : 'Dark', 'theme', theme === 'dark' ? 'light' : 'dark');
+cycle('width', width === 390 ? 'Desktop' : 'Phone', 'width', width === 390 ? '720' : '390');
 const args = JSON.parse(params.get('args') ?? '{}') as Record<string, unknown>;
 document.documentElement.dataset.theme = theme;
 document.getElementById('ask')!.textContent = `${tool} ${JSON.stringify(args)}`;
 
-type Result = { content?: { type: string; text?: string }[]; _meta?: Record<string, unknown>; structuredContent?: unknown; isError?: boolean };
+type Result = {
+  content?: { type: string; text?: string }[];
+  _meta?: Record<string, unknown>;
+  structuredContent?: unknown;
+  isError?: boolean;
+};
 
 async function call(name: string, a: Record<string, unknown>): Promise<Result> {
-  const res = await fetch('/api/call', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, arguments: a }) });
+  const res = await fetch('/api/call', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name, arguments: a }),
+  });
   return (await res.json()) as Result;
 }
 
@@ -31,11 +61,13 @@ const log = (text: string): void => {
 function showSplit(r: Result): void {
   const modelText = (r.content ?? []).map((c) => c.text ?? '').join('\n');
   const structured = r.structuredContent ? JSON.stringify(r.structuredContent) : '';
-  const meta = JSON.stringify(r._meta ?? {});
+  const rawMeta = JSON.stringify(r._meta ?? {});
+  const meta = JSON.stringify(r._meta ?? {}, (key, value) => (key === 'refundTokens' ? '[redacted]' : value));
   // Roughly 3.5 characters per token for English and JSON.
   const tokens = (s: string): number => Math.round(s.length / 3.5);
   document.getElementById('model')!.textContent = `≈ ${tokens(modelText + structured)} tokens\n\n${modelText}\n\n${structured}`;
-  document.getElementById('card')!.textContent = `≈ ${tokens(meta)} tokens the model never sees\n\n${meta.slice(0, 1200)}${meta.length > 1200 ? '…' : ''}`;
+  document.getElementById('card')!.textContent =
+    `≈ ${tokens(rawMeta)} tokens the model never sees\n\n${meta.slice(0, 1200)}${meta.length > 1200 ? '…' : ''}`;
 }
 
 const frame = document.getElementById('view') as HTMLIFrameElement;
@@ -46,10 +78,18 @@ const bridge = new AppBridge(
   null,
   { name: 'Acme preview host', version: '0.1.0' },
   { openLinks: {}, serverTools: {}, message: { text: {} }, logging: {} },
-  { hostContext: { theme, displayMode: 'inline', availableDisplayModes: ['inline'], platform: 'web', containerDimensions: { maxHeight: 4000, width } } },
+  {
+    hostContext: {
+      theme,
+      displayMode: 'inline',
+      availableDisplayModes: ['inline'],
+      platform: 'web',
+      containerDimensions: { maxHeight: 4000, width },
+    },
+  },
 );
 bridge.oncalltool = async (p) => {
-  log(`card called ${p.name} ${JSON.stringify(p.arguments ?? {}).slice(0, 80)}`);
+  log(`card called ${p.name}`);
   const r = await call(p.name, p.arguments ?? {});
   log(`→ ${(r.content ?? []).map((c) => c.text).join(' ')}`);
   return r as never;

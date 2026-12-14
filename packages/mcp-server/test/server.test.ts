@@ -20,13 +20,14 @@ async function connect(roles: string[], store = createMemoryStore(seedOrders(NOW
   return { client, store };
 }
 
+type OrdersView = Extract<AcmeView, { kind: 'late_orders' }>;
 const firstText = (r: { content?: unknown }): string => ((r.content as { text: string }[])[0]?.text ?? '');
 
 describe('late_orders card', () => {
   it('gives the model a short note and the card every row', async () => {
     const { client } = await connect(['support']);
     const r = await client.callTool({ name: 'late_orders', arguments: {} });
-    const view = (r._meta as Record<string, AcmeView>)[VIEW_META_KEY]!;
+    const view = (r._meta as Record<string, OrdersView>)[VIEW_META_KEY]!;
     expect(view.kind).toBe('late_orders');
     expect(view.data.orders.length).toBeGreaterThan(10);
     // The point of the card: what the model reads stays small however many rows there are.
@@ -47,7 +48,7 @@ describe('late_orders card', () => {
   it('shows no Refund buttons to someone without the role', async () => {
     const { client } = await connect(['viewer']);
     const r = await client.callTool({ name: 'late_orders', arguments: {} });
-    expect((r._meta as Record<string, AcmeView>)[VIEW_META_KEY]!.refundTokens).toEqual({});
+    expect((r._meta as Record<string, OrdersView>)[VIEW_META_KEY]!.refundTokens).toEqual({});
   });
 });
 
@@ -55,7 +56,7 @@ describe('the Refund button', () => {
   it('refunds with the token the card was drawn with, once', async () => {
     const { client, store } = await connect(['support']);
     const r = await client.callTool({ name: 'late_orders', arguments: {} });
-    const view = (r._meta as Record<string, AcmeView>)[VIEW_META_KEY]!;
+    const view = (r._meta as Record<string, OrdersView>)[VIEW_META_KEY]!;
     const id = view.data.orders[0]!.id;
     const click = { name: 'order_refund', arguments: { orderId: id, token: view.refundTokens[id]! } };
 
@@ -71,7 +72,7 @@ describe('the Refund button', () => {
   it('refuses a token minted for a different order', async () => {
     const { client } = await connect(['support']);
     const r = await client.callTool({ name: 'late_orders', arguments: {} });
-    const view = (r._meta as Record<string, AcmeView>)[VIEW_META_KEY]!;
+    const view = (r._meta as Record<string, OrdersView>)[VIEW_META_KEY]!;
     const [a, b] = view.data.orders;
     const res = await client.callTool({ name: 'order_refund', arguments: { orderId: b!.id, token: view.refundTokens[a!.id]! } });
     expect(res.isError).toBe(true);
@@ -96,5 +97,30 @@ describe('capabilities for agents', () => {
     const r = await client.callTool({ name: 'run_capability', arguments: { name: 'orders.refund', input: { orderId: 'ORD-10400' } } });
     expect(r.isError).toBe(true);
     expect(firstText(r)).toContain('support');
+  });
+});
+
+describe('sales report', () => {
+  it('keeps rows out of model output on both routes', async () => {
+    const { client } = await connect(['sales']);
+    const card = await client.callTool({ name: 'sales_regions', arguments: { quarter: '2026-Q3' } });
+    expect(card.isError).toBeFalsy();
+    expect(firstText(card)).toContain('West leads at $482,000');
+    expect(firstText(card).length).toBeLessThan(400);
+    expect(JSON.stringify(card._meta)).toContain('Seattle');
+    const generic = await client.callTool({ name: 'run_capability', arguments: { name: 'sales.regions' } });
+    for (const result of [card, generic]) {
+      expect(JSON.stringify([result.content, result.structuredContent])).not.toContain('Seattle');
+      expect(result.structuredContent).toMatchObject({ count: 4 });
+    }
+    await client.close();
+  });
+
+  it('omits unauthorized reports from discovery and refuses direct invocation', async () => {
+    const { client } = await connect(['viewer']);
+    expect((await client.listTools()).tools.map(t => t.name)).not.toContain('sales_regions');
+    const generic = await client.callTool({ name: 'run_capability', arguments: { name: 'sales.regions' } });
+    expect(generic.isError).toBe(true);
+    await client.close();
   });
 });

@@ -1,3 +1,4 @@
+import { company } from '@acme/core';
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -51,5 +52,5 @@ createServer(async (req, res) => {
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(Buffer.from(await response.arrayBuffer()));
 }).listen(config.port, host, () => {
-  console.log(`Acme MCP server on http://${host === '0.0.0.0' ? 'localhost' : host}:${config.port}/mcp (node, auth: ${config.authMode})`);
+  console.log(`${company.name} MCP server on http://${host === '0.0.0.0' ? 'localhost' : host}:${config.port}/mcp (node, auth: ${config.authMode}, catalog: ${config.catalog})`);
 });

@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createJsonStore } from '@acme/core/json-store';
 import html from '@acme/ui/app-html';
@@ -12,9 +11,8 @@ import { createAcmeServer } from './server.ts';
  * claude_desktop_config.json). It runs as whoever started it: ACME_USER and ACME_ROLES, like the CLI.
  */
 const root = path.resolve(import.meta.dirname, '..', '..', '..');
-if (existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, '.env'));
 
-const config = loadConfig({ ...process.env, AUTH_MODE: 'none' });
+const config = loadConfig({ ...process.env, AUTH_MODE: 'none', MCP_CATALOG: 'demo' });
 const email = process.env.ACME_USER ?? 'local@acme.example';
 const server = createAcmeServer({
   principal: { id: email, email, roles: (process.env.ACME_ROLES ?? 'admin').split(',') },

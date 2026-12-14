@@ -1,0 +1,56 @@
+import React from 'react';
+import {AbsoluteFill, Sequence, Html5Audio, staticFile} from 'remotion';
+import {Hook, Bloat, Founder, Agent, Artifacts, Turn} from './Opening';
+import {Rule, Terminal, Route, Outro} from './Build';
+import {ClaudeDemo} from './ClaudeDemo';
+import {useSeconds, pop, pos, glide, ink} from './Design';
+
+const scenes: [React.FC, number][] = [
+  [Hook, 6],
+  [Bloat, 7],
+  [Founder, 5],
+  [Agent, 7],
+  [Artifacts, 7],
+  [Turn, 6],
+  [Rule, 8],
+  [Terminal, 8],
+  [Route, 8],
+  [ClaudeDemo, 20],
+  [Outro, 12],
+];
+export const FRAMES = scenes.reduce((n, [, d]) => n + d * 30, 0);
+function Wipe() {
+  const s = useSeconds();
+  return (
+    <div
+      style={{
+        ...pos(-2970 + 5430 * glide(s, 0, 16 / 30), -500, 2420, 2100),
+        background: pop,
+        transform: 'skewX(-17deg)',
+        borderRight: '65px solid ' + ink,
+      }}
+    />
+  );
+}
+export function Tutorial() {
+  let from = 0;
+  return (
+    <AbsoluteFill style={{background: ink}}>
+      <Html5Audio src={staticFile('tutorial.wav')} />
+      {scenes.map(([Scene, d], i) => {
+        const start = from;
+        from += d * 30;
+        return (
+          <Sequence key={i} from={start} durationInFrames={30 * d} premountFor={9}>
+            <Scene />
+          </Sequence>
+        );
+      })}
+      {[6, 18, 38, 54, 82].map((at) => (
+        <Sequence key={at} from={at * 30 - 8} durationInFrames={17} premountFor={6}>
+          <Wipe />
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+}

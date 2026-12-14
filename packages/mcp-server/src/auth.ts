@@ -1,4 +1,4 @@
-import type { Principal } from '@acme/core';
+import { company, type Principal } from '@acme/core';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import type { Config } from './config.ts';
 import { equalBytes, sha256 } from './crypto.ts';
@@ -18,8 +18,8 @@ export const protectedResourceMetadataUrl = (config: Config): string =>
  * - `none`  local development only: loopback address and loopback Host header, or refused.
  * - `token` static bearer tokens, one per person or script.
  * - `oidc`  OAuth 2.1 access tokens from your identity provider, checked against its JWKS, issuer and audience. This is what
- *           claude.ai, Claude Desktop and ChatGPT connectors use: on a 401 they read the `resource_metadata` address, find
- *           your provider there, register themselves and send the person through its sign-in.
+ *           the team guide uses. Clients discover your provider through the 401 challenge and sign in using the
+ *           configured client registration method.
  */
 export function createAuthenticator(config: Config) {
   // Only OAuth has metadata to point at; a token client just needs to know a bearer token is wanted.
@@ -70,7 +70,8 @@ export function createAuthenticator(config: Config) {
     }
 
     try {
-      const { payload } = await jwtVerify(bearer, await keys(), { issuer: config.oidc!.issuer, audience: config.oidc!.audience });
+      const { payload } = await jwtVerify(bearer, await keys(), { issuer: config.oidc!.issuer, audience: config.oidc!.audience, requiredClaims: ['exp', 'sub'] });
+      if (typeof payload.sub !== 'string' || !payload.sub.trim()) throw new Error('Missing subject.');
       const email = typeof payload.email === 'string' ? payload.email : String(payload.sub);
       return { ok: true, principal: { id: String(payload.sub), email, roles: rolesFrom(payload) } };
     } catch {
@@ -86,6 +87,6 @@ export function protectedResourceMetadata(config: Config): Record<string, unknow
     authorization_servers: [config.oidc!.issuer],
     scopes_supported: config.oidc!.scopes,
     bearer_methods_supported: ['header'],
-    resource_name: 'Acme',
+    resource_name: company.name,
   };
 }

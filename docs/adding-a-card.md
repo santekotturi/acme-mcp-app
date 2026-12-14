@@ -1,13 +1,13 @@
 # Adding a card
 
+For rankings, comparisons and expandable detail rows, use [the report generator](customize.md). It creates the tool and routing automatically. The steps below are for a specialized interface.
+
 Say people keep asking "which customers have the most open orders?" Here is the whole path, using `late_orders` as the
 model to copy.
 
 ## 1. The capability (packages/core)
 
-If no capability answers the question yet, add one in `packages/core/src/capabilities/` and list it in `catalog.ts`. It
-returns plain data. It's immediately a CLI command (`acme customers top`) and reachable through `run_capability`, before
-any card exists.
+Run `pnpm company add customers.top --role sales --kind read` and implement the sample and live handlers. Keep only approved data in the plain result. If rows belong only in the card, add a summary path to `run_capability` as the report handler does. Use the same capability input schema for the card.
 
 ## 2. The view (packages/ui/src/view.ts)
 
@@ -16,6 +16,7 @@ Add a member to the `AcmeView` union. This is the contract between server and ca
 ```ts
 export type AcmeView =
   | { readonly kind: 'late_orders'; readonly data: LateOrders; readonly refundTokens: Readonly<Record<string, string>> }
+  | { readonly kind: 'report'; readonly data: Report; readonly company: string; readonly sample: boolean }
   | { readonly kind: 'top_customers'; readonly data: TopCustomers };
 ```
 
@@ -23,7 +24,7 @@ Put in only what the card draws. It travels in `_meta`, so size costs page weigh
 
 ## 3. The card component (packages/ui/src/cards)
 
-Write `TopCustomers.tsx` and register it in `cards/index.ts`. TypeScript makes you: `CARDS` must have an entry for every
+Write `TopCustomers.tsx` and register it in `cards/index.ts` and add the corresponding switch case in `main.tsx`. TypeScript makes you: `CARDS` must have an entry for every
 `kind`.
 
 Design it in the browser with demo data: add a case to `src/demo.ts` and run `pnpm --filter @acme/ui dev`.
@@ -41,15 +42,17 @@ Rules that keep cards good:
 Register it with `registerAppTool`, bound to the same `APP_URI`:
 
 ```ts
-registerAppTool(server, 'top_customers', {
+const customers = registry.get('customers.top');
+if (customers && hasRole(principal.roles, customers.requiresRole)) registerAppTool(server, 'top_customers', {
   title: 'Top customers',
   description: 'Show the customers with the most open orders as a card.',   // first line = what the model sees in a list
-  inputSchema: z.object({ limit: z.number().int().max(50).default(10) }),
+  inputSchema: customers.input,
   annotations: { readOnlyHint: true, openWorldHint: false },
   _meta: { ui: { resourceUri: APP_URI } },
 }, async (args) => {
   const r = await registry.invoke(ctx('agent'), 'customers.top', args);
-  const data = (r as { output: TopCustomers }).output;
+  if (r.status !== 'ok') throw new Error('Expected a read');
+  const data = r.output as TopCustomers;
   const view: AcmeView = { kind: 'top_customers', data };
   return {
     content: [{ type: 'text', text: `${CARD_NOTE}\nTop customer: ${data.rows[0]?.name} with ${data.rows[0]?.open} open orders.` }],
@@ -58,7 +61,7 @@ registerAppTool(server, 'top_customers', {
 });
 ```
 
-Then **add a line to `INSTRUCTIONS`** naming the phrases people type for it:
+Then **add a line to the role-filtered `instructions()` function** naming the phrases people type for it:
 
 ```
 '"Top customers", "who orders the most", "biggest accounts" → `top_customers` (draws a card).',

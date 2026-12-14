@@ -3,70 +3,75 @@
 The server is one web-standard `fetch` handler (`packages/mcp-server/src/app.ts`) with a short entry file per platform. Pick
 where it runs by what your team already uses.
 
+## Recommended first rollout
+
+Start with one read-only report and one pilot group. These steps configure your own deployment. The repository does not provision an identity provider or grant employees access.
+
+1. **Prepare the tool.** Follow [customize](customize.md). Test live mappings with stubs and enable only reviewed modules with `publish: true`. Local CLI, preview and stdio always use samples. Authenticated servers now default to `MCP_CATALOG=company` and refuse an empty catalog. For a separate sandbox with sample sales and orders, explicitly set `MCP_CATALOG=demo` and omit all business credentials.
+2. **Pick an endpoint.** Reserve an HTTPS origin such as `https://tools.example.org`. Set up DNS, TLS and your ingress to forward `/mcp`, `/health` and `/.well-known/*`. Preserve the Authorization and WWW-Authenticate headers. Use an ingress body limit, rate limits and your organization's network policy. Cloud AI clients need a reachable endpoint.
+3. **Configure [sign-in](auth.md).** Restrict the provider to your organization. Issue short-lived access JWTs for this resource with a stable subject, expiry and roles. Configure OAuth client registration or a compatible pre-registered client. Map a least-privileged group to your first role. Never assign `admin` to the entire workspace.
+4. **Inject settings.** Use the platform's secret manager for the signing key, any service credential and shared state token. In a protected staging environment run `pnpm build && pnpm check && pnpm test && pnpm diagnose --team`. The diagnosis reads environment variables and an optional root `.env`. It checks configuration locally without contacting your provider or checking the actual credentials.
+5. **Deploy** with the Docker or Cloud Run steps below. Keep the previous revision available. The starter API adapter works across the HTTP runtimes. Custom database clients and additional services may need runtime-specific bindings.
+6. **Verify** using `pnpm smoke https://tools.example.org/mcp`. With no token this checks public health, denial of anonymous calls and OAuth discovery. Inject a personal short-lived `MCP_ACCESS_TOKEN` through a trusted credential manager and rerun for tool discovery, identity and card resource checks. The script never invokes business actions. Test an actual read separately and compare with the source. Try an unauthorized user too.
+7. **Onboard** one group using [workspace setup](connect.md). Run `pnpm company team https://tools.example.org/mcp` and review `.data/team.md` before sharing it. Track failures and timeouts without logging request bodies. Roll back the revision and withdraw access if results or permissions differ from the source.
+
+### Runtime settings
+
+| Setting | Value |
+|---|---|
+| `MCP_CATALOG` | `company` for approved tools |
+| `AUTH_MODE`, `PUBLIC_URL` | `oidc`, `https://tools.example.org` without the path |
+| `OIDC_ISSUER` | Exact issuer URL from your identity service |
+| `OIDC_AUDIENCE`, `OIDC_ROLES_CLAIM` | Default to the full connector URL ending in `/mcp` and `roles` |
+| `CARD_SECRET` | Random secret of at least 32 characters, same across replicas |
+| `COMPANY_API_URL`, `COMPANY_API_TOKEN` | HTTPS origin and restricted service secret for the GET adapter. Verify subject-level permissions at the source. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared atomic state for confirmations and spent tokens. Configure before enabling writes on hosted Node or serverless. Workers use the included Durable Object. |
+
+The demo order store is local JSON on Node and Bun and seeded memory on Workers, Lambda and Deno. Never use it for real orders or audit records. Use the existing business service or supply your own durable store. A single process's memory can disappear on restart. A replica limit does not preserve confirmations across revisions.
+
 ## Pick a platform
 
 | Platform | Entry | Shared state for >1 instance | Scales to zero | Good when |
 |---|---|---|---|---|
-| **Docker anywhere** (`compose.yaml`) | `node.ts` | one container, or Upstash | no | you have a VM or a cluster already |
-| **Google Cloud Run** (`deploy/cloudrun.sh`) | `node.ts` | Upstash (or `--max-instances 1`) | yes | you're on GCP; scales to zero |
-| **Fly.io** (`fly.toml`) | `node.ts` | Upstash (or `fly scale count 1`) | yes (machines stop) | you want it near your users, simply |
+| **Docker anywhere** (`compose.yaml`) | `node.ts` | Upstash for changes | no | you have a VM or a cluster already |
+| **Google Cloud Run** (`deploy/cloudrun.sh`) | `node.ts` | Upstash | yes | you're on GCP; scales to zero |
+| **Fly.io** (`fly.toml`) | `node.ts` | Upstash | yes (machines stop) | you want it near your users, simply |
 | **AWS Lambda** (`deploy/aws/template.yaml`) | `lambda.ts` | **Upstash required** (or a DynamoDB KV) | yes | you're on AWS and want serverless |
 | **AWS ECS / App Runner** | `node.ts` (the Dockerfile) | Upstash | no | you're on AWS and want a container |
 | **Cloudflare Workers** (`wrangler.toml`) | `cloudflare.ts` | a Durable Object (built in) | yes | global, cheap, no servers |
 | **Rivet** (Actor Nodes) | `node.ts` (the Dockerfile) | Upstash, or a Rivet actor | not confirmed | you're on Rivet already |
 | **Bun / Deno / Deno Deploy** | `bun.ts` / `deno.ts` | Upstash | Deno Deploy: yes | your team runs Bun or Deno |
 
-Every row was smoke-tested locally with `scripts/smoke.mjs`: Node, Bun, Deno, the Lambda bundle (through a Function URL
-shim) and Workers (`wrangler dev`). The cloud deploys themselves follow each platform's docs but haven't been run from this
-repo; run the smoke test after your first deploy.
+## Docker on a VM
 
-## Before any deploy
+Configure a protected, untracked `.env` with the settings above or inject them with your orchestration system. Keep personal client tokens out of this file. The included Compose configuration binds the server to the VM's loopback address. Terminate TLS on a reverse proxy on the same machine.
 
-1. **Sign-in.** `AUTH_MODE=oidc` for Claude connectors, `token` for Claude Code and scripts ([auth.md](auth.md)).
-2. **Data.** Replace the demo store with your database: implement `Store` (`packages/core/src/store/types.ts`) and pass it
-   in the entry file. Out of the box, `node.ts` and `bun.ts` use a JSON file on local disk, while `deno.ts`, `lambda.ts` and
-   `cloudflare.ts` use an in-memory copy of the seed that resets on each cold start. Neither is shared between instances.
-   Use something serverless-friendly for Lambda and Workers: Postgres over HTTP (Neon, Supabase), DynamoDB, D1,
-   PlanetScale, or your own API.
-3. **Shared state.** More than one instance at once (Lambda always) needs `UPSTASH_REDIS_REST_URL` and
-   `UPSTASH_REDIS_REST_TOKEN`, or your own `KV` ([architecture.md](architecture.md#stateless-server)). Without it,
-   confirmations and spent card tokens live in one instance's memory, and the server logs a warning.
-4. **Secrets.** `CARD_SECRET` (`openssl rand -base64 48`), plus `ACME_API_TOKENS` in token mode. Keep them in the platform's
-   secret store, never in the repo.
-5. **`PUBLIC_URL`**: the https origin people add to Claude (`https://mcp.acme.example`, no `/mcp`). In `oidc` mode it's also
-   the token audience.
-
-After any deploy:
-
-```bash
-node packages/mcp-server/scripts/smoke.mjs https://mcp.acme.example <token>
+```sh
+docker compose up --build -d
+curl -fsS http://127.0.0.1:8080/health
+pnpm smoke https://tools.example.org/mcp
 ```
 
-Then add the connector ([connect.md](connect.md)) and ask "which orders are late?" in a **new chat**.
-
-## Docker (any machine)
-
-```bash
-cp .env.example .env          # set AUTH_MODE, tokens or OIDC, CARD_SECRET
-docker compose up --build     # http://localhost:8080/mcp
-```
-
-The image ships the server, its capabilities and the built card, not the CLI. `compose.yaml` keeps the JSON data on a
-volume. For a server other people use, put https in front (Caddy, Traefik, a cloud load balancer).
+Check container status with `docker compose ps`. For rollback, restore the previous image and its corresponding settings. For other container platforms use the root Dockerfile, port 8080 and health path `/health`.
 
 ## Google Cloud Run
 
-```bash
-./deploy/cloudrun.sh --project my-project --url https://mcp.acme.example --issuer https://acme.us.auth0.com/          # prints
-./deploy/cloudrun.sh --project my-project --url https://mcp.acme.example --issuer https://acme.us.auth0.com/ --apply  # runs
+Use a staging project and a dedicated runtime service account. Enable the Run, Cloud Build, Artifact Registry and Secret Manager APIs. Create the two secrets in Secret Manager first. Give the runtime account [secret access](https://cloud.google.com/run/docs/configuring/services/secrets) only on those secrets. If the tool uses no HTTP API, omit both API flags.
+
+```sh
+./deploy/cloudrun.sh --project my-staging-project --service northstar-tools \
+  --service-account tools@my-staging-project.iam.gserviceaccount.com \
+  --url https://tools.example.org --issuer https://id.example.org/ \
+  --card-secret tools-signing --api-url https://reports.example.org --api-secret tools-read
 ```
 
-It enables the APIs, creates `acme-card-secret`, builds the Dockerfile from source, deploys with `--allow-unauthenticated`
-(Cloud Run lets the request in; the server's own sign-in decides who it is) and `--max-instances 1`, and maps your domain.
-To scale out, add the Upstash variables and raise `--max-instances`. Health is at `/health`, because Cloud Run reserves
-`/healthz`.
+This prints a plan. For a separate sample-only deployment, omit the two API flags and add `--demo`. Review it, then append `--apply` to the same command to deploy. It uses source build, public ingress with app-level OAuth and one instance. It preserves existing environment bindings, so remove obsolete settings and secrets separately. For a custom role claim, audience or shared confirmation store, configure those bindings on the service before enabling their corresponding tools. Start with read-only access. Route your chosen domain to it using [Cloud Run domain routing](https://cloud.google.com/run/docs/mapping-custom-domains). Verify discovery against the exact URL. The script does not change DNS or grant IAM permissions.
 
-Roll back without touching any client: `gcloud run services update-traffic acme-mcp --to-revisions <previous>=100`.
+To roll back, route traffic to the last known good revision with `gcloud run services update-traffic northstar-tools --project my-staging-project --region us-central1 --to-revisions PREVIOUS_REVISION=100`.
+
+## Other deployment targets
+
+Use the same runtime settings, including credentials for published readers. Add them through the platform's secret bindings before starting the service. The examples below cover platform-specific steps. Review each for your network, storage and identity requirements.
 
 ## Fly.io
 
@@ -86,7 +91,7 @@ pnpm build && pnpm --filter @acme/mcp-server build:lambda      # → packages/mc
 sam deploy --guided --template-file deploy/aws/template.yaml
 ```
 
-The template creates one arm64 Node 22 function with a Function URL (`AuthType: NONE`: the server checks sign-in itself).
+For API-backed tools, add `COMPANY_API_URL` and a secret binding for `COMPANY_API_TOKEN` to the template. The template creates one arm64 Node 22 function with a Function URL (`AuthType: NONE`: the server checks sign-in itself).
 The first deploy prints the URL; set it as `PublicUrl` and deploy again (or put CloudFront or API Gateway with your domain
 in front, and use that).
 
@@ -103,7 +108,7 @@ environment variables.
 ```bash
 pnpm build
 cd packages/mcp-server
-printf 'AUTH_MODE=token\nACME_API_TOKENS=%s|you@acme.example|admin\nCARD_SECRET=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .dev.vars
+printf 'AUTH_MODE=token\nMCP_CATALOG=demo\nACME_API_TOKENS=%s|you@acme.example|admin\nCARD_SECRET=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .dev.vars
 pnpm cf:dev                                  # local, in workerd: http://localhost:8787/mcp
 wrangler secret put CARD_SECRET              # then set PUBLIC_URL / OIDC_ISSUER in wrangler.toml [vars]
 pnpm cf:deploy

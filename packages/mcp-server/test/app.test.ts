@@ -5,7 +5,7 @@ import { loadConfig } from '../src/config.ts';
 import { memoryKV } from '../src/grants.ts';
 
 const TOKEN = 'abcdefghijklmnopqrstuvwxyz0123';
-const config = loadConfig({ AUTH_MODE: 'token', ACME_API_TOKENS: `${TOKEN}|ana@acme.example|support`, CARD_SECRET: 'x'.repeat(40) });
+const config = loadConfig({ AUTH_MODE: 'token', MCP_CATALOG: 'demo', ACME_API_TOKENS: `${TOKEN}|ana@acme.example|support`, CARD_SECRET: 'x'.repeat(40) });
 
 const rpc = (method: string, params: unknown, headers: Record<string, string> = {}) =>
   new Request('https://mcp.acme.example/mcp', {

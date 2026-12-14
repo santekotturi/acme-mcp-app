@@ -1,4 +1,4 @@
-import type { LateOrders, Order } from '@acme/core';
+import type { LateOrders, Order, Report } from '@acme/core';
 
 /**
  * The contract between the MCP server and the card UI. The server puts one of these in a tool result's `_meta` under
@@ -7,12 +7,19 @@ import type { LateOrders, Order } from '@acme/core';
  */
 export const VIEW_META_KEY = 'acme/view';
 
-export type AcmeView = {
-  readonly kind: 'late_orders';
-  readonly data: LateOrders;
-  /** One single-use token per order the signed-in person may refund. No token, no button. */
-  readonly refundTokens: Readonly<Record<string, string>>;
-};
+export type AcmeView =
+  | {
+      readonly kind: 'report';
+      readonly data: Report;
+      readonly company: string;
+      readonly sample: boolean;
+    }
+  | {
+      readonly kind: 'late_orders';
+      readonly data: LateOrders;
+      /** One single-use token per order the signed-in person may refund. No token, no button. */
+      readonly refundTokens: Readonly<Record<string, string>>;
+    };
 
 /** What `order_refund` (the card's Refund button) hands back. */
 export interface RefundResult {

@@ -5,3 +5,10 @@
 .git
 packages/cli
 docs
+**/.env*
+**/.dev.vars*
+**/.wrangler
+**/*.pem
+**/*.key
+**/*.log
+video

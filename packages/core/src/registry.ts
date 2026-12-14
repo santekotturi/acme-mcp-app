@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { AnyCapability, CapabilityContext } from './define.ts';
 
-export type CapabilityErrorCode = 'not_found' | 'forbidden' | 'invalid_input' | 'not_found_target';
+export type CapabilityErrorCode = 'not_found' | 'forbidden' | 'invalid_input' | 'invalid_result' | 'unavailable' | 'not_found_target';
 
 export class CapabilityError extends Error {
   constructor(

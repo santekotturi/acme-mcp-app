@@ -11,20 +11,12 @@ No sign-in. The person is `dev@acme.local` with `ACME_DEV_ROLES` (default `admin
 
 ## `token`: static bearer tokens
 
-For Claude Code, scripts and a small team. Each entry in `ACME_API_TOKENS` is `token|email|role,role`, separated by `;`:
-
-```bash
-ACME_API_TOKENS="$(openssl rand -hex 24)|ana@acme.example|support;$(openssl rand -hex 24)|bot@acme.example|viewer"
-```
-
-```bash
-claude mcp add --transport http acme https://mcp.acme.example/mcp --header "Authorization: Bearer <token>"
-```
+For automation or a controlled staging client, generate a separate high-entropy token per identity in your secret manager. Store `ACME_API_TOKENS` as semicolon-separated entries of the form `token|email|role,role`. Use a unique email per principal. Inject the corresponding user token as `MCP_ACCESS_TOKEN` for `pnpm smoke` or `pnpm live`. Keep it out of shell history, chat and client configuration files.
 
 Tokens are compared by SHA-256 hash in constant time. Keep the variable in a secret manager. To revoke a token, remove
 its entry and redeploy.
 
-claude.ai and Claude Desktop connectors can't send a static header. They need `oidc`.
+Use `oidc` for team deployments. A shared static key would give everyone the same permissions. For an authenticated sandbox with sample tools set `MCP_CATALOG=demo` explicitly.
 
 ## `oidc`: OAuth 2.1 through your identity provider
 
@@ -33,10 +25,10 @@ This is what remote connectors use (claude.ai, Claude Desktop, Claude mobile, Ch
 1. The client calls `/mcp` without a token and gets `401` with
    `WWW-Authenticate: Bearer resource_metadata="https://mcp.acme.example/.well-known/oauth-protected-resource"`.
 2. It reads that document (RFC 9728), which names your identity provider as the authorization server.
-3. It registers itself with the provider (Dynamic Client Registration, or a Client ID Metadata Document) and sends the
+3. It uses a compatible registration method (DCR, a Client ID Metadata Document, or a pre-registered client) and sends the
    person through the provider's sign-in, with PKCE.
-4. It calls `/mcp` with the access token. The server verifies the signature against the provider's JWKS, plus the issuer
-   and the audience (`OIDC_AUDIENCE`, default `${PUBLIC_URL}/mcp`), and reads roles from `OIDC_ROLES_CLAIM`.
+4. It calls `/mcp` with the access token. The server verifies the signature against the provider's JWKS, plus a nonempty subject, expiration, issuer
+   and audience (`OIDC_AUDIENCE`, default `${PUBLIC_URL}/mcp`), and reads roles from `OIDC_ROLES_CLAIM`.
 
 ```bash
 AUTH_MODE=oidc
@@ -50,8 +42,7 @@ OIDC_ROLES_CLAIM=https://acme.example/roles    # where your provider puts roles
 
 - **Issue JWT access tokens** with your MCP URL as the audience. Some providers issue opaque tokens unless you name an
   API/audience; check that yours issues JWTs for this audience.
-- **Let MCP clients register themselves**: Dynamic Client Registration (RFC 7591) or Client ID Metadata Documents.
-  Claude registers itself the first time someone connects; you don't pre-create a client per person.
+- **Support your client’s registration flow.** Use dynamic registration, client ID metadata documents or a pre-registered client where supported. Allow only the redirect addresses documented by the client. See [MCP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization).
 - **Publish discovery** at `${OIDC_ISSUER}/.well-known/openid-configuration` with a `jwks_uri`.
 - **Put roles in the token.** Usually a custom claim set by a rule or action, from your groups.
 - Restrict sign-in to your company's accounts (a Google Workspace or Microsoft Entra connection limited to your domain).

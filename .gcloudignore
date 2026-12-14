@@ -1,0 +1,17 @@
+.gcloudignore
+.git
+.github
+**/node_modules
+node_modules
+**/dist
+.data
+.env*
+**/.env*
+**/.dev.vars*
+**/.wrangler
+**/*.pem
+**/*.key
+**/*.log
+video
+docs
+packages/cli

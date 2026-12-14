@@ -2,17 +2,19 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { createJsonStore } from '@acme/core/json-store';
-import { CapabilityError, registry, type AnyCapability, type CapabilityContext, type Principal } from '@acme/core';
+import { CapabilityError, company, companyRegistry, registry, type AnyCapability, type CapabilityContext, type Principal } from '@acme/core';
 import { Command, Option } from 'commander';
+import { remoteIdentity, remoteRead } from './remote.ts';
 import { z } from 'zod';
 
 /**
  * The `acme` CLI. Every command is generated from the capability registry: `orders.late` becomes `acme orders late`, its
  * zod input becomes the flags. There is no hand-written command to keep in sync with the MCP server.
  *
- * This starter runs capabilities in-process against the local store, like an engineer's tool. To point the CLI at the
- * deployed server instead, replace `invoke` below with an HTTP call to `run_capability`.
+ * Only explicit --live reads use the authenticated HTTP endpoint. Local examples never call it.
  */
+const live = process.argv[2] === '--live';
+if (live) process.argv.splice(2, 1);
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 
@@ -96,6 +98,10 @@ function addCommand(group: Command, cap: AnyCapability): void {
       if (key !== positional && v !== undefined) input[key] = typeof v === 'string' ? coerce(prop, v) : v;
     }
 
+    if (live) {
+      console.log(await remoteRead(cap, input, !!opts.json));
+      return;
+    }
     let result = await registry.invoke(ctx, cap.name, input);
     if (result.status === 'needs_confirmation') {
       console.log(result.preview);
@@ -111,9 +117,10 @@ function addCommand(group: Command, cap: AnyCapability): void {
   });
 }
 
-const program = new Command('acme').description('Run the company from the terminal.').showHelpAfterError();
+const program = new Command(company.slug).description(company.name + (live ? ' · authenticated reads' : ' · local sample data')).showHelpAfterError();
 const groups = new Map<string, Command>();
-for (const cap of registry.list()) {
+for (const cap of (live ? companyRegistry : registry).list()) {
+  if (live && cap.effect === 'change') continue;
   const name = cap.name.split('.')[0]!;
   if (!groups.has(name)) groups.set(name, program.command(name).description(`${name} commands`));
   addCommand(groups.get(name)!, cap);
@@ -121,7 +128,7 @@ for (const cap of registry.list()) {
 program
   .command('whoami')
   .description('Who the CLI runs as')
-  .action(() => console.log(`${ctx.principal.email} (${ctx.principal.roles.join(', ')})`));
+  .action(async () => console.log(live ? await remoteIdentity() : `${ctx.principal.email} (${ctx.principal.roles.join(', ')})`));
 
 try {
   await program.parseAsync();
@@ -129,6 +136,10 @@ try {
   if (err instanceof CapabilityError) {
     console.error(err.message);
     process.exit(2);
+  }
+  if (live) {
+    console.error('Company request failed. Check the endpoint, network and sign-in.');
+    process.exit(1);
   }
   throw err;
 }

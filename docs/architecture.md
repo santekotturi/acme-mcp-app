@@ -1,10 +1,15 @@
 # Architecture
 
-## One logic, thin front ends
+## Local and company catalogs
+
+[Company modules](customize.md) export a real capability, a separate sample and a publication switch. The local registry includes the samples and the two built-in demos. The company registry includes only published business capabilities. It excludes demo orders and sales. `pnpm live` uses the authenticated MCP endpoint for published reads.
+
+The `defineReport` helper creates a read capability from a Zod schema and a loader. Its metadata supplies a role-filtered card tool, routing text and a reusable interactive view. Both the card tool and generic invocation return a compact summary to the model. Only the card tool includes the rows in `_meta`. Plain reads return their result to the model. Scope the response accordingly.
+
+## Shared business logic
 
 Every business operation is a **capability** in `packages/core`: a name (`orders.refund`), a zod input, an effect
-(`read` or `change`), an optional role, and a handler that takes explicit arguments and returns data. No printing, no
-prompts, no HTTP.
+(`read` or `change`), an optional role, and a handler that takes explicit arguments and returns data. Delegate external calls to a scoped adapter.
 
 ```ts
 export const ordersRefund = defineCapability({
@@ -91,7 +96,7 @@ Two things do hold state: pending confirmations and spent card tokens (`src/gran
 
 | KV | When |
 |---|---|
-| `memoryKV()` | one process: local, or one container (`--max-instances 1`, `fly scale count 1`) |
+| `memoryKV()` | local samples or read-only servers |
 | `upstashKV()` (set `UPSTASH_REDIS_REST_URL` / `_TOKEN`) | several instances, Lambda, Vercel: plain `fetch`, works everywhere |
 | the `Grants` Durable Object (`src/cloudflare.ts`) | Cloudflare Workers |
 | your own: DynamoDB, Postgres, Firestore | two methods; each has a conditional write and a delete-returning-old |
@@ -111,7 +116,7 @@ short entry file that hands it requests:
 | `src/cloudflare.ts` | Cloudflare Workers, with a Durable Object for the KV |
 | `src/stdio.ts` | a desktop app that starts the server as a local process |
 
-`packages/mcp-server/scripts/smoke.mjs <url> <token>` runs the same ten checks against any of them.
+Run `pnpm smoke https://tools.example.org/mcp` for read-only checks against the HTTP transports. Inject `MCP_ACCESS_TOKEN` for authenticated checks. Local stdio runs sample tools with the identity supplied by its launcher.
 
 ## Security model in one list
 
@@ -120,6 +125,6 @@ short entry file that hands it requests:
 - Requests with a browser `Origin` that isn't allowed get a 403 (DNS rebinding, CSRF).
 - Every capability checks the caller's role in the registry, for every front end.
 - Changes need a preview and a confirmation. Card buttons need a single-use token the model never sees.
-- Writes are recorded in an audit log with who, what and which front end (`via: cli | agent | card`).
+- The refund sample records an audit entry. Implement durable audit logging for each business write in your own service.
 - The image ships the server and its capabilities, not the CLI: nothing on the host runs shell commands.
 - Body size limit, one JSON log line per request, no tokens or bodies in logs.

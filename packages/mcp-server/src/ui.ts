@@ -1,3 +1,4 @@
+import { company } from '@acme/core';
 import { registerAppResource, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { hex, sha256 } from './crypto.ts';
@@ -27,7 +28,7 @@ export function registerAppUi(server: McpServer, appUi: AppUi): void {
     prefersBorder: false,
     ...(appUi.domain ? { domain: appUi.domain } : {}),
   };
-  registerAppResource(server, 'Acme cards', APP_URI, { description: 'Acme card UI: late orders and more.', _meta: { ui } }, async (uri) => ({
+  registerAppResource(server, company.name + ' cards', APP_URI, { description: company.name + ' interactive reports and cards.', _meta: { ui } }, async (uri) => ({
     contents: [{ uri: uri.href, mimeType: RESOURCE_MIME_TYPE, text: appUi.html, _meta: { ui } }],
   }));
 }

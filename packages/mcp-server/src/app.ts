@@ -1,5 +1,6 @@
-import type { Store } from '@acme/core';
+import { companyRegistry, needsApi, registry, type Store } from '@acme/core';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
+import { bindCompanyApi } from './companyApi.ts';
 import { createAuthenticator, protectedResourceMetadata } from './auth.ts';
 import type { Config } from './config.ts';
 import { createGrants, type KV } from './grants.ts';
@@ -40,6 +41,9 @@ const defaultLog = (event: string, fields: Record<string, unknown>): void => con
  */
 export function createApp(deps: AppDeps) {
   const { config } = deps;
+  const active = config.catalog === 'company' ? companyRegistry : registry;
+  if (!active.list().length) throw new Error('No published company tools. See docs/customize.md or set MCP_CATALOG=demo for sample data.');
+  if (config.catalog === 'company' && needsApi && !config.api) throw new Error('Published tools need COMPANY_API_URL and COMPANY_API_TOKEN.');
   const log = deps.log ?? defaultLog;
   const authenticate = createAuthenticator(config);
   const grants = createGrants(deps.kv, config.cardSecret);
@@ -85,6 +89,8 @@ export function createApp(deps: AppDeps) {
     const rpc = body as { method?: string; params?: { name?: string } } | null;
     const server = createAcmeServer({
       principal: auth.principal,
+      registry: active,
+      readApi: config.api ? bindCompanyApi(config.api, auth.principal) : undefined,
       store: deps.store,
       grants,
       ui: { html: deps.html, domain: await domain },
@@ -113,8 +119,8 @@ export function createApp(deps: AppDeps) {
     async fetch(req: Request, ctx: RequestContext = {}): Promise<Response> {
       try {
         return await handle(req, ctx);
-      } catch (err) {
-        console.error(JSON.stringify({ severity: 'ERROR', event: 'unhandled', message: String(err) }));
+      } catch {
+        console.error(JSON.stringify({ severity: 'ERROR', event: 'unhandled' }));
         return json(500, { error: 'Internal error.' });
       }
     },

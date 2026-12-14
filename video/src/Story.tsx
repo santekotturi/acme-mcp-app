@@ -40,11 +40,11 @@ const pop = (f: number, at: number, fps: number) => spring({frame: f - at, fps, 
 // ───────────────────────── shared pieces ─────────────────────────
 
 /** Scene wrapper: fades and settles in, fades and lifts out. */
-const Scene: React.FC<{dur: number; children: React.ReactNode}> = ({dur, children}) => {
+const Scene: React.FC<{dur: number; opening: boolean; children: React.ReactNode}> = ({dur, opening, children}) => {
   const f = useCurrentFrame();
-  const o = interpolate(f, [0, 14, dur - 12, dur], [0, 1, 1, 0], CL);
+  const o = interpolate(f, [0, 14, dur - 12, dur], [opening ? 1 : 0, 1, 1, 0], CL);
   const s = interpolate(f, [0, 20, dur], [0.985, 1, 1.012], CL);
-  const blur = interpolate(f, [0, 12, dur - 10, dur], [6, 0, 0, 6], CL);
+  const blur = interpolate(f, [0, 12, dur - 10, dur], [opening ? 0 : 6, 0, 0, 6], CL);
   return <AbsoluteFill style={{opacity: o, transform: `scale(${s})`, filter: `blur(${blur}px)`}}>{children}</AbsoluteFill>;
 };
 
@@ -135,26 +135,62 @@ const Rail: React.FC<{era: number; progress: number; opacity: number}> = ({era, 
 
 // ───────────────────────── 0. title ─────────────────────────
 
-/** The hook: three beats, each dimming the one before it. No company name: ACME is only the demo inside. */
+/** Keep the first line visible on the poster frame, then give each thought a full screen. */
 const TitleScene: React.FC = () => {
-  const f = useCurrentFrame();
-  const beat = (at: number) => ({opacity: t(f, at, at + 14), transform: `translateY(${t(f, at, at + 16, 22, 0)}px)`, filter: `blur(${t(f, at, at + 12, 8, 0)}px)`});
-  const dimAfter = (at: number) => 1 - 0.62 * t(f, at, at + 14);
-  const line: React.CSSProperties = {fontSize: 84, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1.16};
+  const {fps} = useVideoConfig();
+  const seconds = useCurrentFrame() / fps;
+  const enter = (at: number): React.CSSProperties => ({
+    opacity: t(seconds, at, at + 0.25),
+    transform: `translateY(${t(seconds, at, at + 0.35, 32, 0)}px)`,
+  });
+  const stage: React.CSSProperties = {
+    alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+    fontSize: 100, fontWeight: 600, letterSpacing: '-0.05em', lineHeight: 1.14,
+  };
+
+  if (seconds < 3) {
+    return (
+      <AbsoluteFill style={stage}>
+        <div style={{...GRAD, fontSize: 94}}>Internal tools were always a mess.</div>
+        <div style={{...enter(1.05), fontSize: 128}}>
+          AI made <span style={{...plateText('ember'), display: 'inline-block', transform: `scale(${t(seconds, 1.05, 1.4, 1.3, 1)})`}}>100x</span> the mess.
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
+  if (seconds < 7) {
+    // Each new line pushes the existing stack up to make room.
+    const rise = t(seconds, 4.5, 4.85) + t(seconds, 5.5, 5.85);
+    return (
+      <AbsoluteFill style={{...stage, lineHeight: '138px'}}>
+        <div style={{transform: `translateY(${138 - 69 * rise}px)`}}>
+          <div style={{fontSize: 80, color: C.sub}}>Every internal tool answers one question.</div>
+          <div style={enter(4.5)}>The questions stack.</div>
+          <div style={{...enter(5.5), fontSize: 120, ...plateText('ember')}}>The dashboards bloat.</div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
+  if (seconds < 12) {
+    return (
+      <AbsoluteFill style={stage}>
+        <div style={{fontSize: 72, color: C.sub}}>As a founder, you never have time to clean it up.</div>
+        <div style={{...enter(9), marginTop: 44}}>
+          Internal tools are the<br />
+          <span style={{color: C.accentSoft, fontSize: 120}}>skeletons in the closet.</span>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', textAlign: 'center'}}>
-      <div style={{position: 'absolute', left: 560, right: 560, top: 640, height: 160, background: plates.dusk, filter: 'blur(110px)', opacity: 0.4 * t(f, 92, 120), borderRadius: 80}} />
-      <div style={{position: 'relative'}}>
-        <div style={{...line, ...beat(4), opacity: t(f, 4, 18) * dimAfter(40)}}>
-          <span style={GRAD}>Running a startup has always been hard.</span>
-        </div>
-        <div style={{...line, ...beat(40), opacity: t(f, 40, 54) * dimAfter(92)}}>
-          <span style={GRAD}>AI was making the easy things </span>
-          <span style={{...plateText('ember'), display: 'inline-block', opacity: t(f, 62, 72), transform: `scale(${t(f, 62, 76, 1.25, 1)})`}}>hard.</span>
-        </div>
-        <div style={{...line, fontSize: 112, marginTop: 26, ...beat(92)}}>
-          <span style={plateText('dusk')}>Until we fixed it.</span>
-        </div>
+    <AbsoluteFill style={stage}>
+      <div style={{position: 'absolute', width: 820, height: 150, background: plates.dusk, filter: 'blur(110px)', opacity: 0.36 * t(seconds, 12, 12.6)}} />
+      <div style={enter(12)}>
+        Here’s how we fixed it<br />
+        <span style={{...plateText('dusk'), fontSize: 136}}>for the AI era.</span>
       </div>
     </AbsoluteFill>
   );
@@ -200,9 +236,9 @@ const AdminScene: React.FC = () => {
     <AbsoluteFill>
       {/* the story is the text; the dashboard is only the picture of it */}
       <div style={{position: 'absolute', left: 100, top: 230, width: 720}}>
-        <div style={{fontSize: 22, fontWeight: 600, letterSpacing: '0.14em', color: C.accentSoft, opacity: t(f, 2, 14)}}>BEFORE AI</div>
+        <div style={{fontSize: 34, fontWeight: 600, letterSpacing: '0.1em', color: C.accentSoft, opacity: t(f, 2, 14)}}>BEFORE AI</div>
         <div style={{fontSize: 70, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1.08, marginTop: 14, opacity: t(f, 4, 20), transform: `translateY(${t(f, 4, 20, 16, 0)}px)`, ...GRAD}}>
-          You built an internal tool for everything.
+          A page for<br />every question.
         </div>
         <div style={{fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em', marginTop: 40, color: C.text, opacity: t(f, 80, 96)}}>
           147 pages. <span style={{color: C.red}}>23</span> <span style={{color: C.dim, fontWeight: 500}}>used last month.</span>
@@ -899,7 +935,7 @@ const EndScene: React.FC = () => {
 
 /** [component, frames, era on the rail (-1 hides it)] */
 const SCENES: [React.FC, number, number][] = [
-  [TitleScene, 165, -1],
+  [TitleScene, 435, -1],
   [AdminScene, 390, 0],
   [FrozenScene, 210, 0],
   [CliScene, 320, 1],
@@ -938,7 +974,7 @@ export const Story: React.FC = () => {
       {SCENES.map(([Comp, dur], i) => {
         const s = (
           <Sequence key={i} from={from} durationInFrames={dur}>
-            <Scene dur={dur}>
+            <Scene dur={dur} opening={i === 0}>
               <Comp />
             </Scene>
           </Sequence>

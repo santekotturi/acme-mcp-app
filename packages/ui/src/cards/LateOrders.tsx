@@ -54,7 +54,7 @@ export function LateOrdersCard({ view, host }: CardProps<View>) {
         <div class="logo">A</div>
         <h1>Late orders{data.warehouse ? ` · ${data.warehouse}` : ''}</h1>
         <span class="live">
-          <i /> Live
+          Sample data
         </span>
       </header>
 

@@ -3,6 +3,8 @@
   "private": true,
   "description": "The README's story video, in Remotion. Not part of the app's workspace.",
   "scripts": {
+    "score": "node scripts/score.mjs",
+    "render:tutorial": "pnpm score && remotion render src/index.ts Tutorial out/internal-tools.mp4 --crf 16 --audio-bitrate=256k",
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts Story out/acme-demo.mp4 --crf 18",
     "still": "remotion still src/index.ts Story out/still.png --frame=2070",

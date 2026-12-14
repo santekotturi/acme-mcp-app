@@ -6,10 +6,18 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "pnpm --filter @acme/ui build",
+    "demo": "pnpm install --frozen-lockfile && pnpm preview",
+    "preview": "pnpm build && pnpm --filter @acme/mcp-server preview",
+    "company": "node scripts/company.mjs",
+    "catalog": "pnpm --silent --filter @acme/mcp-server exec tsx scripts/doctor.ts --json",
+    "diagnose": "node scripts/company.mjs check && pnpm --filter @acme/mcp-server exec tsx scripts/doctor.ts",
+    "smoke": "node packages/mcp-server/scripts/smoke.mjs",
     "dev": "pnpm build && pnpm --filter @acme/mcp-server dev",
     "start": "pnpm --filter @acme/mcp-server start",
+    "live": "node packages/cli/bin/acme.mjs --live",
     "acme": "node packages/cli/bin/acme.mjs",
-    "check": "pnpm -r check",
+    "check": "node scripts/company.mjs check && pnpm -r check",
+    "verify:starter": "node scripts/verify-starter.mjs",
     "test": "pnpm -r test"
   }
 }

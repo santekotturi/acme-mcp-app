@@ -1,51 +1,74 @@
-// Smoke test a running server, anywhere it's deployed:
-//   node scripts/smoke.mjs https://mcp.acme.example <bearer-token>
-//   node scripts/smoke.mjs http://127.0.0.1:3950            (AUTH_MODE=none)
-// Checks health, sign-in, the tool list, the late_orders card, a Refund click, and a held change confirmed.
-const [base, token] = process.argv.slice(2);
-if (!base) throw new Error('Usage: node scripts/smoke.mjs <base-url> [bearer-token]');
+// Read-only. This script calls only discovery, whoami and search_capabilities.
+// Pass MCP_ACCESS_TOKEN through a secret manager, never through the command line.
+import { readFileSync } from 'node:fs';
+const { slug } = JSON.parse(readFileSync(new URL('../../core/src/company/settings.json', import.meta.url)));
+const url = URL.parse(process.argv[2]);
+const local = url && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+if (
+  !url ||
+  !['/', '/mcp'].includes(url.pathname) ||
+  url.search ||
+  url.hash ||
+  url.username ||
+  url.password ||
+  (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) ||
+  process.argv.length !== 3
+) {
+  console.error('Usage: pnpm smoke https://your-host/mcp (HTTP only on loopback)');
+  process.exit(1);
+}
+const base = url.origin;
+const token = process.env.MCP_ACCESS_TOKEN;
 let id = 0;
-async function rpc(method, params, auth = true) {
-  const res = await fetch(`${base}/mcp`, {
+function check(ok, label) {
+  if (!ok) throw new Error(label);
+  console.log('✓ ' + label);
+}
+const request = (path, options) => fetch(base + path, { ...options, redirect: 'error', signal: AbortSignal.timeout(10000) });
+const rpc = (method, params, auth = true) =>
+  request('/mcp', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
       'mcp-protocol-version': '2025-06-18',
-      ...(auth && token ? { authorization: `Bearer ${token}` } : {}),
+      ...(auth && token ? { authorization: 'Bearer ' + token } : {}),
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
   });
-  return { status: res.status, body: res.headers.get('content-type')?.includes('json') ? await res.json() : await res.text() };
+async function call(method, params) {
+  const res = await rpc(method, params);
+  const result = res.ok && (await res.json()).result;
+  check(result && !result.isError, params.name ?? method);
+  return result;
 }
-const check = (ok, label) => {
-  console.log(`${ok ? '✓' : '✗'} ${label}`);
-  if (!ok) process.exitCode = 1;
-};
-
-check((await fetch(`${base}/health`)).ok, 'GET /health');
-if (token) check((await rpc('tools/list', {}, false)).status === 401, 'unsigned /mcp is refused');
-const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke', version: '0' } });
-check(init.body?.result?.serverInfo?.name === 'acme', 'initialize');
-const tools = (await rpc('tools/list', {})).body?.result?.tools?.map((t) => t.name) ?? [];
-check(['late_orders', 'order_refund', 'run_capability'].every((t) => tools.includes(t)), `tools/list (${tools.length} tools)`);
-const ui = (await rpc('resources/read', { uri: 'ui://acme/app.html' })).body?.result?.contents?.[0];
-check(ui?.text?.length > 10_000, `card HTML served (${Math.round((ui?.text?.length ?? 0) / 1024)} KB)`);
-const late = (await rpc('tools/call', { name: 'late_orders', arguments: {} })).body?.result;
-const view = late?._meta?.['acme/view'];
-check(view?.data?.orders?.length > 0, `late_orders: "${late?.content?.[0]?.text?.split('\n')[1]}"`);
-const target = view?.data?.orders?.find((o) => view.refundTokens[o.id]);
-if (target) {
-  const click = (await rpc('tools/call', { name: 'order_refund', arguments: { orderId: target.id, token: view.refundTokens[target.id] } })).body?.result;
-  check(!click?.isError, `Refund click on ${target.id}`);
-  const replay = (await rpc('tools/call', { name: 'order_refund', arguments: { orderId: target.id, token: view.refundTokens[target.id] } })).body?.result;
-  check(replay?.isError === true, 'the same click again is refused');
-  const next = view.data.orders.find((o) => o.id !== target.id);
-  const held = (await rpc('tools/call', { name: 'run_capability', arguments: { name: 'orders.refund', input: { orderId: next.id } } })).body?.result;
-  const cid = held?.structuredContent?.confirmationId;
-  check(Boolean(cid), 'a change is held for confirmation');
-  const done = (await rpc('tools/call', { name: 'confirm_capability', arguments: { confirmationId: cid } })).body?.result;
-  check(!done?.isError, 'confirm_capability runs it');
-} else {
-  console.log('- no Refund buttons for this person (no support role): skipped the click checks');
+try {
+  check((await request('/health')).ok, 'Health endpoint');
+  const unsigned = await rpc('tools/list', {}, false);
+  if (!local || token || unsigned.status === 401) {
+    check(unsigned.status === 401, 'Unsigned calls rejected');
+    if (unsigned.headers.get('www-authenticate')?.includes('resource_metadata=')) {
+      const metadata = await (await request('/.well-known/oauth-protected-resource')).json();
+      check(metadata.resource === base + '/mcp' && metadata.authorization_servers?.length, 'OAuth resource and issuer advertised');
+    } else if (!token) throw new Error('Expected OAuth discovery or MCP_ACCESS_TOKEN for token mode');
+    if (!token) {
+      console.log('Public checks only. Sign in and ask for whoami, or rerun with MCP_ACCESS_TOKEN injected.');
+      process.exit(0);
+    }
+  }
+  const init = await call('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'smoke', version: '1' } });
+  check(init.serverInfo.name === slug, 'Expected company server');
+  const { tools } = await call('tools/list', {});
+  check(
+    ['whoami', 'search_capabilities', 'run_capability'].every((n) => tools.some((t) => t.name === n)),
+    'Core tools present',
+  );
+  const ui = await call('resources/read', { uri: 'ui://acme/app.html' });
+  check(ui.contents?.[0]?.text?.length > 10000, 'Card HTML served');
+  await call('tools/call', { name: 'whoami', arguments: {} });
+  const search = await call('tools/call', { name: 'search_capabilities', arguments: { query: '' } });
+  check(search.structuredContent?.capabilities?.length, 'This user can discover at least one capability');
+} catch (err) {
+  console.error('Smoke check failed: ' + (err instanceof TypeError ? 'Check host, TLS and reachability.' : err.message));
+  process.exitCode = 1;
 }

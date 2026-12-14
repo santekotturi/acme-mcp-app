@@ -1,34 +1,22 @@
-# Working in this repo
+# Set up this company’s tools
 
-Instructions for coding agents (Claude Code, Codex and others).
+If someone gives you this repo and says “set this up for us”, start here. Claude Code also loads this file through `CLAUDE.md`.
 
-## Shape
+## First session
 
-- `packages/core`: capabilities (one business operation each), the registry, the `Store` interface.
-- `packages/cli`: the `acme` CLI, generated from the registry. Never hand-write a command that duplicates a capability.
-- `packages/ui`: the card UI, built into one HTML file. `src/view.ts` is the contract with the server.
-- `packages/mcp-server`: the MCP server. `src/app.ts` is one web-standard `fetch` handler; `src/node.ts`, `bun.ts`,
-  `deno.ts`, `lambda.ts`, `cloudflare.ts` and `stdio.ts` only hand it requests. Keep platform code out of `app.ts`,
-  `server.ts`, `auth.ts` and `grants.ts`: no `node:*` imports there (Web Crypto, `fetch`, `Request`/`Response` only).
+1. Work in a private copy. Keep existing work intact. Read [customize](docs/customize.md), inspect `packages/core/src/company/` and run `pnpm install --frozen-lockfile && pnpm build && pnpm diagnose`. Use `pnpm --silent catalog` for a JSON inventory with schemas and tool names or `pnpm --silent catalog --team` for published operations only. Try `pnpm acme sales regions --quarter 2026-Q3`. The sample answer is West, $482,000.
+2. Inspect the company code or API contracts you’re authorized to use. Identify existing services, typed methods, policy checks, tenant boundaries, audit patterns and how the team already calculates the answer. Cite file paths. Never collect credentials in chat or copy production records into fixtures.
+3. Ask only for missing decisions. Start with the company name, one repeated question, the trusted source and the roles allowed to see it. Clarify metric definitions, units, timezone and an example answer with the business owner. Use [the worksheet](docs/brief.md) when mapping multiple areas.
+4. Run `pnpm company init "Company Name" company-slug` once. Check the existing profile before renaming. Use `pnpm company add group.verb --role role --question "What people ask"` for a report. Add `--route /v1/report` for a fixed GET endpoint, `--kind read` for a small model-visible result or `--kind change` for a guarded action. Use one module per operation. Avoid a general query executor.
+5. Edit the generated file in `packages/core/src/company/tools/`. Keep live logic behind the authenticated handler and synthetic data in the sample. Map only authorized fields. Reuse the company's canonical service and check access per record in that service. Avoid hardcoding Acme's order model into other domains.
+6. Prove the answer against a known fixture. Cover roles, bad input, an empty response, a wrong tenant and upstream failure. Use [the report test](packages/core/test/report.test.ts) as a starting point. Run `pnpm build && pnpm check && pnpm test`. Compare CLI and preview output. Exercise dark and phone modes at `pnpm preview`.
+7. Leave incomplete handlers at `publish: false`. Explain missing integration details, never substitute a sample in a live response. Once reviewed, enable only approved tools and run `pnpm diagnose --team` with the target settings. Follow [deployment](docs/deploy.md) and [client setup](docs/connect.md) for a pilot. Do not provision infrastructure, grant access, deploy or distribute material without authorization.
+8. Hand back the working files, what uses fixtures versus the business service, the permission matrix, checks run, first question with expected answer, deploy and rollback instructions, and `pnpm company team https://your-host/mcp` to generate the employee handout.
 
-## Rules
+## Invariants
 
-1. **Capabilities first.** New business logic goes in `packages/core/src/capabilities/` and `catalog.ts`. The CLI and the
-   server call it; neither gets its own copy.
-2. **A change has a preview.** `effect: 'change'` needs `preview`, and runs only confirmed.
-3. **Card tools return a short note in `content`, data in `_meta`.** Keep the model's text under ~400 characters. Start it
-   with `CARD_NOTE`.
-4. **A click is one server call.** A button that writes calls one app-only tool (`visibility: ['app']`) that checks a
-   token minted when the card was drawn (`grants.mintCardToken` / `grants.spendCardToken`) and makes every write itself.
-5. **New card or tool → a line in `INSTRUCTIONS`** naming the phrases people type for it.
-6. **Never put secrets in code, logs or tool results.** Tokens go in `_meta` only when the card needs them, and only
-   single-use ones.
-
-## Checks
-
-```bash
-pnpm install && pnpm build && pnpm check && pnpm test
-pnpm --filter @acme/mcp-server preview   # look at the card: ?theme=dark&width=390
-```
-
-Docs: `docs/architecture.md`, `docs/adding-a-card.md`, `docs/lessons.md`.
+- The registry in `packages/core/src/catalog.ts` drives the CLI and MCP. Run `pnpm company sync` after manual file additions or removals. Keep helper modules outside `tools/`. Never put service credentials or network calls at module scope.
+- Reports register a CLI command, routing description and an MCP card automatically. For custom cards use [adding a card](docs/adding-a-card.md). Keep model text short. Put approved UI rows in `_meta`, never credentials. A card is a data recipient too.
+- Every company capability needs a role. Identity comes from the authenticated principal. Changes require a preview, confirmation, fresh authorization and durable deduplication and audit in the business service. One button, one app-only server call with a single-use person/action/target token.
+- Runtime adapters live in `packages/mcp-server/src/`. Keep Node-only imports out of shared handlers, core integrations and UI. Keep browser code separate from all company modules. Only import browser-safe helpers and types in cards.
+- No secrets in URLs, tool output, logs or commits. Use the target platform’s secret store. Never pass an incoming user token through to another API.

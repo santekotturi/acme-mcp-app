@@ -14,6 +14,8 @@ export interface Principal {
 export interface CapabilityContext {
   readonly principal: Principal;
   readonly store: Store;
+  /** Authenticated company HTTP only. The route is a code constant, never supplied by a caller. */
+  readonly readApi?: (route: string, query: Record<string, string>) => Promise<unknown>;
   readonly now: () => Date;
   /** Which front end is calling: recorded in the audit log next to every write. */
   readonly via: 'cli' | 'agent' | 'card';
@@ -31,6 +33,7 @@ export interface CapabilityDef<I extends z.ZodObject = z.ZodObject, O = unknown>
   readonly name: string;
   /** First sentence is what an agent sees in a tool list: say what it answers, not how it works. */
   readonly description: string;
+  readonly report?: { readonly title: string };
   readonly input: I;
   readonly effect: Effect;
   /** A role the caller must hold (`admin` holds every role). Checked before the input is even parsed. */
@@ -44,7 +47,13 @@ export interface CapabilityDef<I extends z.ZodObject = z.ZodObject, O = unknown>
   readonly cli?: { readonly positional?: keyof z.output<I> & string };
 }
 
-export type AnyCapability = CapabilityDef<z.ZodObject, any>;
+// Heterogeneous catalog entries. The registry validates input against each entry's own schema
+// and passes only that entry's result to its formatter. Definitions retain their precise types.
+export interface AnyCapability extends Omit<CapabilityDef, 'handler' | 'preview' | 'format'> {
+  handler(ctx: CapabilityContext, input: Record<string, unknown>): Promise<unknown>;
+  preview?(ctx: CapabilityContext, input: Record<string, unknown>): Promise<string>;
+  format?(output: unknown): string;
+}
 
 const NAME = /^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*$/;
 

@@ -1,74 +1,54 @@
-# Connecting clients
+# Connect your workspace
 
-| Client | Draws cards | Server it can use |
-|---|---|---|
-| claude.ai (web), Claude Desktop chat, Claude mobile | yes | a remote connector (https + OAuth) |
-| Claude Desktop, local process | yes | `claude_desktop_config.json` (stdio, or a remote URL through `mcp-remote`) |
-| Claude Code in a terminal | no, tools only | `claude mcp add` (http with a token, or local) |
-| ChatGPT (developer mode connectors) | yes | a remote connector (https + OAuth) |
-| Other MCP Apps hosts | yes | see their docs; the server is standard Streamable HTTP + MCP Apps |
+First complete the [deployment checklist](deploy.md). The GitHub link gets a coding agent the source. **The connector URL is the deployed HTTPS address ending in `/mcp`.** Give teammates [this handout](team.md) after replacing its example values, or generate a copy.
 
-Name the local and deployed servers differently (`acme-local`, `acme`) and turn one off while testing. They have the same
-tool names, and a model with both picks one at random.
-
-## Claude Code
-
-```bash
-# local server (pnpm dev), no sign-in
-claude mcp add --transport http acme-local http://127.0.0.1:3950/mcp
-
-# deployed, token mode
-claude mcp add --transport http acme https://mcp.acme.example/mcp --header "Authorization: Bearer <token>"
-
-# deployed, oidc mode: then run /mcp in Claude Code, pick acme, Authenticate
-claude mcp add --transport http acme https://mcp.acme.example/mcp
+```sh
+pnpm company team https://tools.example.org/mcp
 ```
 
-Claude Code in a terminal calls the tools but draws no cards: you'll see the short note. Use `run_capability` style asks
-there, or the CLI.
+Review `.data/team.md` and paste it into your internal wiki. It contains your company name, endpoint, sign-in steps, terminal commands and a read-only first prompt. Add your help channel and one question from your pilot.
 
-## Claude Desktop, local
+## Admin setup
 
-Runs the server as a local process over stdio, as `ACME_USER` with `ACME_ROLES`. Edit
-`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS):
+Use a test workspace and a low-privilege account first. A remote client must be able to reach your HTTPS endpoint and your identity provider. A laptop's localhost address only works with local clients. Ask security to review which business fields your AI provider may receive, including UI data. Only give the pilot group access.
+
+### Claude
+
+1. A workspace owner opens **Organization settings → Connectors → Add → Custom → Web**. Enter your endpoint, including `/mcp`, on standard HTTPS port 443. Allow access from Claude's network if you restrict ingress.
+2. Check the name, select OAuth, and choose the registration method supported by your provider. For a pre-registered client, follow the redirect instructions in [Claude's remote connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+3. Add the connector, allow the pilot group and have each teammate connect their own account. Avoid a shared credential for per-person access. For an individual account with custom connectors, use **Customize → Connectors → + Add → Add custom connector**.
+
+### ChatGPT
+
+1. On ChatGPT web, an authorized creator opens **Plugins → + → Add custom MCP server**. Supply the company name and HTTPS endpoint, choose OAuth, review the risk notice and create the plugin. If your workspace uses the earlier interface, open **Settings → Apps → Create**, configure OAuth, scan the tools and create the draft.
+2. Review the discovered tools and permissions. Test the draft with a read-only account and check that it can retrieve the expected card and answer. Have an admin or owner publish it internally to the intended workspace or group. Review and refresh tools whenever registrations change.
+3. Availability and creator permissions vary by plan and policy. See [OpenAI's workspace guide](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
+
+### Coding clients
+
+The [team guide](team.md) contains copyable commands for [Claude Code](https://code.claude.com/docs/en/mcp) and [Codex](https://developers.openai.com/codex/mcp/). A terminal may show only text. Other clients need Streamable HTTP and a compatible OAuth flow. Card layout and interactive support depend on the client.
+
+## Local development only
+
+Run `pnpm dev` with the default settings. For Claude Code use `claude mcp add --transport http acme-local http://127.0.0.1:3950/mcp`. For Claude Desktop, build with `pnpm build` and merge this entry into `claude_desktop_config.json` (on macOS in `~/Library/Application Support/Claude/`). Use absolute paths, then restart the app.
 
 ```json
 {
   "mcpServers": {
     "acme-local": {
-      "command": "pnpm",
-      "args": ["--dir", "/path/to/acme-mcp-app/packages/mcp-server", "--silent", "stdio"],
-      "env": { "ACME_USER": "you@acme.example", "ACME_ROLES": "admin" }
+      "command": "/absolute/path/to/pnpm",
+      "args": ["--dir", "/absolute/path/to/acme-mcp-app/packages/mcp-server", "--silent", "stdio"],
+      "env": { "ACME_ROLES": "sales" }
     }
   }
 }
 ```
 
-Run `pnpm build` first so the card HTML exists, then restart Claude Desktop.
+Ask “Which region led Q3 sales?” Expect West at $482,000 on sample data. Turn off local connections before trying the deployed one.
 
-To reach your HTTP dev server instead: `{"command": "npx", "args": ["-y", "mcp-remote", "http://127.0.0.1:3950/mcp", "--allow-http"]}`.
+## Acceptance and recovery
 
-## claude.ai, Claude Desktop and mobile, as a connector
-
-Needs the deployed server in `oidc` mode on public https ([deploy.md](deploy.md)).
-
-1. **Settings → Connectors → Add custom connector.**
-2. Name: `Acme`. URL: `https://mcp.acme.example/mcp`.
-3. **Connect**, and sign in with your company account.
-
-On Team and Enterprise plans an owner can add it once for the whole organization; people then switch it on. A connector
-added on the web is also on Desktop and the phone.
-
-## ChatGPT
-
-In ChatGPT, turn on developer mode (Settings → Apps & Connectors → Advanced), then create a connector with the same URL
-and OAuth. Workspace admins may need to allow custom connectors.
-
-## Checking it works
-
-Ask "which orders are late?" in a **new chat**. You should see the card, and Claude's reply should be one sentence, not a
-table. If Claude answers in text instead:
-
-- Make sure the connector is switched on for this chat (the tools menu in the composer).
-- Start a new chat after any deploy that changes tools: clients keep the tool list they loaded.
-- Check that the tool's first description line and `INSTRUCTIONS` name the words you typed.
+- Ask `whoami` with two test users. Check their identities and roles. Confirm the authorized user sees the pilot tool, the other cannot discover or invoke it, and both can only see their own permitted records.
+- If sign-in loops, compare the public URL, issuer (including trailing slash), redirect URI, access token audience and sign-in method with [auth.md](auth.md). A 401 usually means authentication failed. A tool denial after sign-in calls for checking roles and row access.
+- Missing card? Verify the role and selected connection first. Open a new chat after refreshing the tools. Try the card in `pnpm preview`. A text-only host can still use the summary.
+- To withdraw access, unpublish or unassign the app and revoke the user's access at your identity provider and business service. Existing JWTs may remain valid until expiry. For immediate restrictions, enforce live membership checks at your service.

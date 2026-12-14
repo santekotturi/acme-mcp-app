@@ -1,17 +1,44 @@
 # The story video
 
-The video at the top of the main README, made with [Remotion](https://www.remotion.dev) (React, rendered frame by frame).
-Everything in it is drawn in `src/Story.tsx`: no screen recordings, so you can change any word, number or color.
+Two editable [Remotion](https://www.remotion.dev) cuts share this project. Both use animated React components.
+
+## Tutorial
+
+`Tutorial` is a 94-second concept walkthrough. The dashboards, Claude Code session, regional sales commands
+and Claude side panel are animations with illustrative Q3 sales data. The starter includes the sales ranking and West drill-down alongside the late-orders card.
+The conflicting artifact totals are intentional. The tutorial then uses a single dataset throughout.
+
+```bash
+cd video
+pnpm install --ignore-workspace
+pnpm render:tutorial   # builds the score and renders out/internal-tools.mp4
+```
+
+For Studio, run `pnpm score` once before `pnpm studio`, then select `Tutorial`. The score script synthesizes
+the stereo music and sound effects locally in `public/tutorial.wav`. Regenerate the track after changing cues.
+
+- Edit scene order and durations in `src/tutorial/Tutorial.tsx` and matching sound cues in `scripts/score.mjs`.
+- Adjust type, colors, camera helpers and the animated wireframe in `src/tutorial/Design.tsx`.
+- Edit the opening in `src/tutorial/Opening.tsx` and `src/tutorial/Dashboard.tsx` and steps 1–3 in `src/tutorial/Build.tsx`.
+- Steps 4–5 share one animated Claude desktop window in `src/tutorial/ClaudeDemo.tsx` from 1:02 to 1:22.
+  The side panel illustrates one host layout. The host controls card placement.
+  The terminal, routing example and panel share the sample rows in `src/tutorial/sales.ts`.
+- The closing animation in `src/tutorial/Build.tsx` invites viewers to give their agent the repository link at 1:28.
+  If you fork the starter, update the URL in `AgentSetup` before rendering.
+
+## Original timeline
+
+The video at the top of the main README uses the `Story` composition in `src/Story.tsx`.
 
 ```bash
 cd video
 pnpm install --ignore-workspace
 pnpm studio        # edit with a live preview
-pnpm render        # → out/acme-demo.mp4 (1080p, about 97 s)
+pnpm render        # → out/acme-demo.mp4 (1080p, about 106 s)
 ```
 
 The scenes are listed at the bottom of `Story.tsx` (`SCENES`) with their lengths in frames (30 per second):
-the hook ("running a startup has always been hard…"), the pre-AI admin dashboard, "an internal dashboard becomes a series of questions someone asked once", the CLI, artifact sprawl,
+the hook ("Internal tools were always a mess. AI made 100x the mess."), the pre-AI admin dashboard, "an internal dashboard becomes a series of questions someone asked once", the CLI, artifact sprawl,
 "not generated, composed", the conversation that builds the dashboard, the timeline recap, and the end card.
 
 Make it yours: rename ACME, swap the orders for your own domain, and change the components in the 2027 scene to the ones

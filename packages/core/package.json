@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./json-store": "./src/store/jsonStore.ts",
+    "./display": "./src/display.ts",
     "./demo": "./src/demo.ts"
   },
   "scripts": {
