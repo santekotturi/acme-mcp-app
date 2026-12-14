@@ -6,8 +6,8 @@ cd "$(dirname "$0")/.."
 input="${1:-out/internal-tools.mp4}"
 dest=../docs/media
 frames=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$input")
-if [[ "$frames" != 3840 ]]; then
-  echo "Expected the 128-second Tutorial at 30 fps. Check the render and preview timestamps." >&2
+if [[ "$frames" != 4140 ]]; then
+  echo "Expected the 138-second Tutorial at 30 fps. Check the render and preview timestamps." >&2
   exit 1
 fi
 mkdir -p "$dest"
@@ -19,8 +19,8 @@ ffmpeg -v error -i "$input" -map 0:v:0 -map 0:a:0 -c:v libx264 -preset slow -crf
   -pix_fmt yuv420p -movflags +faststart -c:a copy "$tmp/internal-tools.mp4"
 
 # Show both roles, the component library and the custom connector on iOS.
-ffmpeg -v error -ss 60.2 -t 55.4 -i "$input" -filter_complex "\
-[0:v]fps=8,scale=704:-1:flags=lanczos,split[x][y];\
+ffmpeg -v error -ss 60.2 -t 65.4 -i "$input" -filter_complex "\
+[0:v]fps=7,scale=704:-1:flags=lanczos,split[x][y];\
 [x]palettegen=max_colors=192:stats_mode=full[p];[y][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
   -loop 0 "$tmp/internal-tools.gif"
 

@@ -1,8 +1,10 @@
 import { projectWest, salesBlocks } from '../salesModel.ts';
 import { z } from 'zod';
+import { textTable } from '../format.ts';
+import { saleAt, salesCount } from './salesRows.ts';
 import { defineCapability } from '../define.ts';
 import { defineReport, type Report } from '../report.ts';
-import { markets, money, regions, salesSnapshot, share, topGain, westSeries } from './salesData.ts';
+import { markets, money, salesSnapshot, share, topGain, westSeries } from './salesData.ts';
 
 const focus = z.enum(['regions', 'growth', 'cities', 'scenario', 'attention', 'accounts', 'drafts']);
 const block = z.enum(salesBlocks);
@@ -30,15 +32,21 @@ const ranking = defineReport({
     include: block.optional().describe('Add a second perspective, e.g. include table with growth for a city breakdown.'),
   }),
   unit: 'USD',
-  load: async () =>
-    regions.map(([label, k]) => ({
+  load: async () => {
+    const totals = new Map<string, number>();
+    for (let i = 0; i < salesCount; i++) {
+      const { region, net } = saleAt(i);
+      totals.set(region, (totals.get(region) ?? 0) + net);
+    }
+    return Array.from(totals, ([label, cents]) => ({
       label,
-      value: k * 1000,
+      value: cents / 100,
       ...(label === 'West' && {
         previous: westSeries.previous * 1000,
         details: markets.map((m) => ({ label: m.label, value: m.value * 1000 })),
       }),
-    })),
+    }));
+  },
 });
 
 export const salesRegions = defineCapability({
@@ -85,4 +93,18 @@ export const salesRegions = defineCapability({
   },
   format: (report) =>
     report.explorer && report.explorer.focus !== 'regions' ? report.explorer.summary : ranking.format!(report),
+});
+
+// Raw export for the CLI comparison. For questions about totals use sales.regions.
+export const salesList = defineCapability({
+  name: 'sales.list',
+  description: 'Export all sample Q3 sales transactions with net amounts in cents. Use sales.regions for summaries.',
+  requiresRole: 'sales',
+  effect: 'read',
+  input: z.strictObject({ quarter: z.literal('2026-Q3').default('2026-Q3') }),
+  handler: async () => Array.from({ length: salesCount }, (_, i) => saleAt(i)),
+  format: rows => textTable(
+    ['Order', 'Region', 'Channel', 'Net USD'],
+    rows.map(r => [r.id, r.region, r.channel, '$' + (r.net / 100).toFixed(2)]),
+  ),
 });

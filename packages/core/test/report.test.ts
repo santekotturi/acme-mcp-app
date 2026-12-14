@@ -39,6 +39,18 @@ describe('report adapter', () => {
     await expect(registry.invoke(ctx, 'sales.regions', { quarter: '2026-Q2' })).rejects.toMatchObject({ code: 'invalid_input' });
   });
 
+  it('keeps raw transactions behind the sales role and out of the regional report', async () => {
+    const result = await registry.invoke(ctx, 'sales.list', { quarter: '2026-Q3' });
+    if (result.status !== 'ok') throw new Error('Expected sales rows');
+    expect(result.output).toHaveLength(1328);
+    expect(result.text?.trim().split('\n')).toHaveLength(1330);
+    const report = await registry.invoke(ctx, 'sales.regions', { quarter: '2026-Q3' });
+    if (report.status !== 'ok') throw new Error('Expected regional report');
+    expect(JSON.stringify(report.output)).not.toContain('"channel"');
+    const viewer = { ...ctx, principal: { ...ctx.principal, roles: ['viewer'] } };
+    await expect(registry.invoke(viewer, 'sales.list', {})).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
   it('calls the scoped service only after authorization and validation', async () => {
     let calls = 0;
     const withApi = {

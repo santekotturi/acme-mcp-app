@@ -86,6 +86,7 @@ function add(name, { role, kind = 'report', route, title, question }) {
       'orders.list',
       'orders.refund',
       'sales.regions',
+      'sales.list',
       'order.refund',
       'late.orders',
       'search.capabilities',

@@ -62,9 +62,13 @@ See [architecture](docs/architecture.md), [lessons](docs/lessons.md) and [the or
 
 [![A CEO models West growth and Sales Ops drafts follow-ups in the same MCP App](docs/media/internal-tools.gif)](docs/media/internal-tools.mp4?raw=1)
 
-[Watch the full 2:08 tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
+[Watch the full 2:18 tutorial with sound](docs/media/internal-tools.mp4?raw=1) · [Video source and rendering instructions](video/)
 
-At 0:38 follow a sales question from business logic to a working slider. The animated Claude demo starts at 0:58. Skip to 1:48 for [custom connector setup and iPhone examples](docs/connect.md#where-interactive-cards-work). The same [sales tool](packages/core/src/capabilities/sales.ts) powers each view. See [how to compose the blocks](docs/adding-a-card.md#compose-a-view-from-existing-blocks). The host decides whether an expanded view appears beside chat or fills the screen.
+At 0:38 follow a sales question from business logic to a working slider. The animated Claude demo starts at 0:58. See the token comparison at 1:48 or skip to 1:58 for [custom connector setup and iPhone examples](docs/connect.md#where-interactive-cards-work). The same [sales tool](packages/core/src/capabilities/sales.ts) powers each view. See [how to compose the blocks](docs/adding-a-card.md#compose-a-view-from-existing-blocks). The host decides whether an expanded view appears beside chat or fills the screen.
+
+### Where the 99.3% comes from
+
+Run `pnpm --silent tokens` after installing dependencies. For “Show Q3 sales by region,” the demo uses 16,779 input and output tokens when the model reads 1,328 raw CLI rows and writes a table. A grouped CLI uses 132. The MCP App uses 111 and renders the table itself. The big saving comes from computing totals before sending data to the model. These are [estimates for sample exchanges](docs/lessons.md#reproduce-the-video-comparison), excluding host overhead.
 
 ## Development
 

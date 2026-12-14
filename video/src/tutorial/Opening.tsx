@@ -24,6 +24,8 @@ import {
 } from './Design';
 import {Dashboard, Artifact} from './Dashboard';
 import {followUp} from './sales';
+import {saleAt} from '../../../packages/core/src/capabilities/salesRows';
+import counts from './tokens.json';
 
 // A scatter of competing admin windows, already in disarray on the poster frame.
 const pile = [
@@ -245,18 +247,8 @@ export function Founder() {
 }
 
 const output = Array.from({length: 86}, (_, j) => {
-  const id = 34070 + j;
-  return (
-    '│ ' +
-    id +
-    ' │  ' +
-    ['West     ', 'South    ', 'Northeast', 'Midwest  '][j % 4] +
-    '  │  ' +
-    ['online', 'direct', 'retail'][j % 3] +
-    '   │ ' +
-    ('$' + (128 + ((j * 53) % 786)) + '.00').padStart(9) +
-    '  │'
-  );
+  const {id, region, channel, net} = saleAt(Math.round(j / 85 * (counts.rows - 1)));
+  return [id, region.padEnd(9), channel.padEnd(6), ('$' + (net / 100).toFixed(2)).padStart(9)].join('   ');
 }).join('\n');
 export function Agent() {
   const s = useSeconds(),
@@ -269,7 +261,7 @@ export function Agent() {
         <br />
         AI a CLI.
         <div style={{...title(49), color: '#c3c5cb', lineHeight: 1.16, marginTop: 65, ...lift(s, 2.4)}}>
-          We asked for one number.
+          We asked for four totals.
         </div>
         <div style={{...italic, color: '#ff7446', fontSize: 73, lineHeight: 1.04, marginTop: 14, ...lift(s, 3.97)}}>
           We got a wall of text.
@@ -290,7 +282,7 @@ export function Agent() {
             </div>
           </div>
           <div style={{padding: '13px 16px', background: '#3c3d43', color: paper}}>
-            ❯ {type(s, 0.11, 1.6, 'What were our total Q3 sales?')}
+            ❯ {type(s, 0.11, 1.6, counts.question)}
             {s < 1.78 ? '▌' : ''}
           </div>
           <div style={{...lift(s, 1.89, 12), margin: '22px 0', fontSize: 25}}>
@@ -310,7 +302,7 @@ export function Agent() {
                 color: '#c8cbd1',
                 lineHeight: '34px',
                 whiteSpace: 'pre',
-                transform: `translateY(${-2575 * glide(s, 2.3, 4.64)}px)`,
+                transform: `translateY(${-2627 * glide(s, 2.3, 3.8)}px)`,
               }}
             >
               {output}
@@ -326,7 +318,10 @@ export function Agent() {
               opacity: ease(s, 2.33),
             }}
           >
-            ✳ Reading {Math.round(1328 * glide(s, 2.29, 4.65)).toLocaleString('en-US')} rows…
+            ✳ {Math.round(counts.rows * glide(s, 2.29, 3.8)).toLocaleString('en-US')} rows
+            <span style={{color: mint, marginLeft: 42}}>
+              ≈ {Math.round(counts.rawCli.input * glide(s, 2.29, 3.8)).toLocaleString('en-US')} input tokens
+            </span>
           </div>
         </div>
       </Window>

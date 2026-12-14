@@ -1,6 +1,6 @@
 import type { AnyCapability } from './define.ts';
 import { ordersLate, ordersList, ordersRefund } from './capabilities/orders.ts';
-import { salesRegions } from './capabilities/sales.ts';
+import { salesList, salesRegions } from './capabilities/sales.ts';
 import { createRegistry } from './registry.ts';
 import { modules } from './company/modules.ts';
 import settings from './company/settings.json' with { type: 'json' };
@@ -15,7 +15,7 @@ export interface CompanyTool {
   readonly needsApi?: boolean;
 }
 
-export const samples = [ordersLate, ordersList, ordersRefund, salesRegions];
+export const samples = [ordersLate, ordersList, ordersRefund, salesRegions, salesList];
 export const CAPABILITIES: readonly AnyCapability[] = [...samples, ...modules.map((m) => m.sample)];
 export const registry = createRegistry(CAPABILITIES);
 

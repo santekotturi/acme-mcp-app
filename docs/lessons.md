@@ -12,6 +12,24 @@ the card, which doubled the tokens and the scrolling.
 On our ops questions, moving rows to `_meta` cut what the model reads by 64–99% per question. The biggest drops were on
 lists and boards: about 80 tokens instead of 5,000–9,000.
 
+## Reproduce the video comparison
+
+The film uses a separate synthetic sales example. After `pnpm install --frozen-lockfile`, run `pnpm --silent tokens` from the repository root. No API keys or model calls are needed. The [script](../packages/mcp-server/scripts/tokens.ts) runs two CLI commands and calls the actual MCP tool over an in-memory transport. It sums the text export in cents and checks all four totals against the report sent to the app.
+
+The sample question is “Show Q3 sales by region.” The [fixture](../packages/core/src/capabilities/salesRows.ts) expands the four sample totals into 1,328 transactions. Each path uses those transactions.
+
+| Example exchange | Input | Output | Total |
+| --- | ---: | ---: | ---: |
+| `acme sales list --quarter 2026-Q3` with every row in context | 16,714 | 65 | 16,779 |
+| `acme sales regions --quarter 2026-Q3` with four grouped rows | 67 | 65 | 132 |
+| `sales_regions` with a rendered card | 82 | 29 | 111 |
+
+- **Input** counts one copy of the question and the tool response visible to the model. The CLI baseline assumes the harness passes all stdout without truncation. The app count includes both `content` and `structuredContent`. The host delivers `_meta` to the card separately.
+- **Output** counts a scripted CLI command or serialized MCP call and a sample answer. Both answers report the winning region. The CLI answers also include a four-row Markdown table. The app renders the regional breakdown from its own data.
+- **Scope** uses `o200k_base` via `gpt-tokenizer` on each text segment. This is a comparison of example payloads. It excludes system prompts, tool definitions, skill instructions, message wrappers, prior turns, repeated context, hidden reasoning and retries. Host behavior, tokenizer, replies and billing vary. No production usage logs enter this test.
+
+The reduction against raw rows is `100 × (1 − 111 / 16,779) = 99.34%`. Grouping in the CLI gets most of that saving. The app uses about 16% fewer combined tokens than the grouped CLI in this example, despite a slightly larger model input. It can also redraw the scenario chart as a user drags the slider without a model round trip.
+
 ## A card is not always faster
 
 The model stops reading and typing rows, but fetching the data takes as long as before. If a query takes 10 seconds, the

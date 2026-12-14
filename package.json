@@ -11,6 +11,7 @@
     "company": "node scripts/company.mjs",
     "catalog": "pnpm --silent --filter @acme/mcp-server exec tsx scripts/doctor.ts --json",
     "diagnose": "node scripts/company.mjs check && pnpm --filter @acme/mcp-server exec tsx scripts/doctor.ts",
+    "tokens": "pnpm --silent --filter @acme/mcp-server exec tsx scripts/tokens.ts",
     "smoke": "node packages/mcp-server/scripts/smoke.mjs",
     "dev": "pnpm build && pnpm --filter @acme/mcp-server dev",
     "start": "pnpm --filter @acme/mcp-server start",
