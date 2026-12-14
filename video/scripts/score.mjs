@@ -44,14 +44,15 @@ function key(at, n, amp, pan = 0, tail = 0.32) {
     add(at + d, tail * 4, amp * (d > 0.5 ? 0.085 : 0.16), p, (t) => env(t, 0.012, tail) * sin(t * f));
 }
 function kick(at, amp) {
+  const soft = nearPress(at, 0.18);
   add(
     at,
     0.41,
     amp,
     0,
     (t) =>
-      env(t, 0.001, 0.115) *
-      Math.tanh(1.65 * sin(49 * t + 2.5 * (1 - Math.exp(-t * 48))) + 0.26 * noise() * Math.exp(-t * 520)),
+      env(t, soft ? 0.009 : 0.001, 0.115) *
+      Math.tanh(1.65 * sin(49 * t + 2.5 * (1 - Math.exp(-t * 48))) + (soft ? 0.04 : 0.26) * noise() * Math.exp(-t * 520)),
   );
 }
 function tick(at, amp, pan, tail = 0.02) {
@@ -63,12 +64,12 @@ function tick(at, amp, pan, tail = 0.02) {
     return a * env(t, 0.0005, tail);
   });
 }
-function snap(at) {
-  for (const d of [0, 0.011, 0.019]) tick(at + d, 0.058, d * 32 - 0.35, d ? 0.038 : 0.017);
+function snap(at, gain = 1) {
+  for (const d of [0, 0.011, 0.019]) tick(at + d, 0.058 * gain, d * 32 - 0.35, d ? 0.038 : 0.017);
   add(
     at,
     0.23,
-    0.155,
+    0.155 * gain,
     0,
     (t) => env(t, 0.001, 0.04) * (sin(183 * t + 0.29 * (1 - Math.exp(-110 * t))) + 0.51 * noise()),
   );
@@ -76,13 +77,13 @@ function snap(at) {
 function sweep(at, d = 0.5) {
   let sm = 0,
     slow = 0;
-  add(at - d, d + 0.4, 0.25, 0, (t) => {
+  add(at - d, d + 0.4, 0.17, 0, (t) => {
     const e = Math.exp(-(((t - d) / (0.38 * d)) ** 2));
     sm += (noise() - sm) * (0.035 + 0.21 * e);
     slow += (sm - slow) * 0.047;
     return e * (sm - slow);
   });
-  add(at, 0.52, 0.24, 0, (t) => env(t, 0.004, 0.13) * sin(57 * t + 2 * (1 - Math.exp(-t * 26))));
+  add(at, 0.52, 0.16, 0, (t) => env(t, 0.004, 0.13) * sin(57 * t + 2 * (1 - Math.exp(-t * 26))));
 }
 function bass(at, n, len, amp) {
   const f = midi(n);
@@ -97,6 +98,27 @@ function bass(at, n, len, amp) {
       (0.8 * sin(f * t) + 0.23 * sin(f * 2 * t) + 0.11 * sin(f * 3 * t)),
   );
 }
+// Match the pointer-downs in ClaudeDemo and Clients. A drag or a batch
+// selection gets one attack, even when several values change on screen.
+const presses = [
+  60.06, 62.9, 66.15, 71.08, 73, 78.85,
+  83.86, 86.5, 89.6, 93.42, 94.68, 98.35,
+  119.8, 122.9, 124.32,
+];
+const nearPress = (at, radius) => presses.some((p) => Math.abs(at - p) < radius);
+
+// A single damped mechanical tap. The body and the surface noise start
+// together and decay within one frame, with no send to the musical delay.
+function tap(at, amp, pan) {
+  let low = 0, high = 0;
+  add(at, 0.032, amp, pan, (t) => {
+    low += (noise() - low) * 0.53;
+    high += (low - high) * 0.13;
+    const body = 0.55 * sin(930 * t) + 0.3 * sin(1604 * t);
+    return env(t, 0.00025, 0.0046) * (body + 1.3 * (low - high));
+  });
+}
+
 // Dmaj9, F#m9, Amaj9, E6/9. Keep the low end spare during the code close-ups.
 const harmony = [
   [38, 57, 61, 64, 66],
@@ -107,6 +129,7 @@ const harmony = [
 for (let bar = 0; bar < duration / 2; bar++) {
   const t = bar * 2,
     [root, ...chord] = harmony[bar === duration / 2 - 1 ? 0 : bar % 4];
+  const demo = (t >= 58 && t < 100) || (t >= 118 && t < 126);
   const sparse = (t >= 13 && t < 18) || (t >= 78 && t < 82) || t >= 126;
   const full = (t >= 18 && t < 38) || (t >= 58 && t < 78) || (t >= 82 && t < 126);
   chord.forEach((n, i) => {
@@ -124,10 +147,13 @@ for (let bar = 0; bar < duration / 2; bar++) {
   if (t === duration - 2) break;
   if (!sparse) {
     for (const b of full ? [0, 0.75, 1, 1.625] : [0, 1]) kick(t + b, b === 0 ? 0.44 : 0.35);
-    for (const b of [0.5, 1.5]) snap(t + b);
-    for (let i = 0; i < 8; i++)
-      tick(t + i * 0.25 + (i % 2 ? 0.012 : 0), i % 2 ? 0.037 : 0.017, i % 2 ? -0.27 : 0.32, i % 2 ? 0.046 : 0.017);
-    if (full) for (const b of [0.375, 1.125, 1.875]) tick(t + b, 0.021, 0.5);
+    for (const b of [0.5, 1.5]) snap(t + b, nearPress(t + b, 0.205) ? 0.18 : 1);
+    for (let i = 0; i < 8; i++) {
+      const at = t + i * 0.25 + (i % 2 ? 0.012 : 0);
+      const level = nearPress(at, 0.205) ? 0.1 : demo ? 0.65 : 1;
+      tick(at, level * (i % 2 ? 0.037 : 0.017), i % 2 ? -0.27 : 0.32, i % 2 ? 0.046 : 0.017);
+    }
+    if (full && !demo) for (const b of [0.375, 1.125, 1.875]) tick(t + b, 0.021, 0.5);
     bass(t + 0.09, root, 0.59, 0.26);
     bass(t + 0.776, root + 12, 0.18, 0.105);
     bass(t + 1.09, root, 0.47, 0.22);
@@ -143,62 +169,45 @@ for (let bar = 0; bar < duration / 2; bar++) {
         : bar % 4 === 2
           ? [2, 1, 0, 2, 3]
           : [1, 0, 2, 1, 0];
-  const rhythm = sparse ? [0.25, 1.125] : full ? [0.25, 0.625, 0.875, 1.25, 1.75] : [0.25, 0.625, 1.25];
-  rhythm.forEach((beat, i) =>
+  const rhythm = sparse ? [0.25, 1.125] : full && !demo ? [0.25, 0.625, 0.875, 1.25, 1.75] : [0.25, 0.625, 1.25];
+  rhythm.forEach((beat, i) => {
+    if (nearPress(t + beat, 0.23)) return;
     key(
       t + beat,
       chord[melody[i]] + 12,
-      (i === 0 ? 0.078 : 0.055) * (sparse ? 0.65 : 1),
+      (i === 0 ? 0.078 : 0.055) * (sparse || demo ? 0.65 : 1),
       i % 2 ? 0.27 : -0.24,
-      0.19,
-    ),
-  );
+      demo ? 0.26 : 0.19,
+    );
+  });
 }
-for (const at of [
-  3, 6, 13, 18, 25, 27.1, 29.25, 32, 35, 38, 42.5, 48, 53, 58, 62.9, 66.25, 71.38, 78.85, 82, 86.5, 89.67, 94.8,
-  100, 103.2, 108, 111.5, 114, 118, 121.85, 126, 132,
-])
+
+// Reserve sweeps for scene changes. The score already marks the smaller reveals.
+for (const at of [3, 6, 13, 18, 25, 32, 35, 38, 48, 58, 82, 100, 108, 111.5, 118, 121.85, 126, 132])
   sweep(at);
-for (const at of [3, 35, 45, 53, 58, 71.65, 79, 82, 90, 100, 104, 108, 112, 114, 118, 122, 126, 132, 136]) {
-  [62, 69, 76].forEach((n, i) => key(at + 0.067 * i, n, 0.092, -0.2 + i * 0.2, 0.54));
+for (const at of [3, 35, 58, 100, 114, 132]) {
+  [62, 69, 76].forEach((n, i) => key(at + 0.067 * i, n, 0.058, -0.2 + i * 0.2, 0.54));
 }
-for (const [start, count, gap] of [
-  [0.1, 8, 0.108],
-  [7.2, 1, 0],
-  [8.2, 1, 0],
-  [9, 1, 0],
-  [9.65, 1, 0],
-  [18.11, 29, 0.056],
-  [20.35, 79, 0.055],
-  [27.12, 27, 0.062],
-  [50.5, 8, 0.05],
-  [58.2, 31, 0.054],
-  [64.58, 26, 0.051],
-  [69.25, 33, 0.049],
-  [82.15, 32, 0.047],
-  [88, 29, 0.048],
-  [91.92, 28, 0.047],
-  [96.5, 17, 0.061],
-  [118.42, 29, 0.04],
+
+for (const at of presses) tap(at, at >= 122 ? 0.105 : 0.16, 0);
+
+// Suggest typing with a few quiet, uneven keystrokes per phrase. Leave
+// space before Send and keep program output and automatic checkmarks silent.
+for (const [start, end] of [
+  [18.11, 19.7],
+  [50.5, 50.9],
+  [58.2, 60.06],
+  [64.58, 66.15],
+  [69.25, 71.08],
+  [82.15, 83.86],
+  [88, 89.6],
+  [91.92, 93.42],
+  [96.5, 97.55],
+  [118.42, 119.8],
 ]) {
-  for (let i = 0; i < count; i++) {
-    const at = start + i * gap + noise() * 0.014;
-    tick(at, 0.038, 0.17 * noise(), 0.009);
-    add(at, 0.052, 0.06, noise() * 0.3, (t) => env(t, 0.00035, 0.007) * sin((510 + 92 * (i % 4)) * t));
+  for (let at = start; at < end - 0.18; at += 0.16 + noise() * 0.044) {
+    tick(at, 0.023 + noise() * 0.006, 0.16 * noise(), 0.006);
   }
-}
-for (const at of [
-  10.5, 19.9, 25, 27.1, 29.22, 38.55, 39.65, 41, 43.15, 43.4, 43.65, 45, 48.6, 49.6, 50.65, 53.75, 54.8, 55.2,
-  60.06, 62.9, 66.15, 71.08, 73, 75.35, 78.85, 83.86, 86.5, 89.6, 93.42, 93.53, 93.64, 93.75, 93.86, 94.68, 98.35,
-  108.4, 109.25, 110.2, 111.9, 113.2, 119.8, 122.9, 124, 124.32, 133.25,
-]) {
-  tick(at, 0.115, 0, 0.014);
-  key(at, 76, 0.09, 0.16, 0.04);
-  key(at + 0.046, 69, 0.105, -0.17, 0.045);
-}
-for (const at of [60.7, 66.9, 71.65, 75.4, 79.2, 84.35, 90.12, 95.07, 98.4, 104.36, 110.04, 114.1, 120.04, 124.65]) {
-  key(at, 76, 0.12, -0.14, 0.23);
-  key(at + 0.117, 81, 0.105, 0.2, 0.35);
 }
 const buf = Buffer.alloc(44 + frames * 4);
 buf.write('RIFF');
