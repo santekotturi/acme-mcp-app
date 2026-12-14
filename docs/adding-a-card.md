@@ -1,5 +1,7 @@
 # Adding a card
 
+See the [official MCP Apps guides and starter code map](mcp-apps/README.md) for the protocol, SDK examples and host compatibility.
+
 For rankings, comparisons and expandable detail rows, use [the report generator](customize.md). It creates the tool and routing automatically. The steps below are for a specialized interface.
 
 Say people keep asking "which customers have the most open orders?" Here is the whole path, using `late_orders` as the

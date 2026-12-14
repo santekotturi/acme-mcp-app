@@ -1,5 +1,7 @@
 # Architecture
 
+See the [MCP Apps specification and SDK guides](mcp-apps/README.md) for the protocol behind these implementation choices.
+
 ## Local and company catalogs
 
 [Company modules](customize.md) export a real capability, a separate sample and a publication switch. The local registry includes the samples and the two built-in demos. The company registry includes only published business capabilities. It excludes demo orders and sales. `pnpm live` uses the authenticated MCP endpoint for published reads.
@@ -50,16 +52,16 @@ return {
 };
 ```
 
-The host passes the whole result to the card (`app.ontoolresult`) and only `content` (plus `structuredContent` when there's no
-text) to the model. With 43 late orders that's about 120 tokens for the model and about 4,400 for the card. A CLI answer to the
-same question costs the model every row on the way in, and again on the way out when it types them back.
+The host passes the result to the card through `app.ontoolresult`. Treat both `content` and `structuredContent` as potentially
+model-visible. The [local preview](../packages/mcp-server/preview/host.ts) counts both when estimating model tokens. Keep
+card-only rows in `_meta` and authorize them before returning them. The host and card can read that data.
 
 `CARD_NOTE` tells the model the card is on screen, so it answers in one sentence instead of restating the table.
 
 ## The card UI is built, not generated
 
-`packages/ui` is a Preact app built by Vite into **one self-contained HTML file** (`dist/app.html`). Hosts load a card in a
-sandboxed iframe with no network of its own, so every script and style is inlined. The server registers it once as the
+`packages/ui` is a Preact app built by Vite into **one self-contained HTML file** (`dist/app.html`). The starter inlines its scripts and styles so it can run inside a sandboxed iframe
+without external requests. Hosts enforce their own policies on [network access](mcp-apps/upstream/docs/csp-cors.md). The server registers it once as the
 resource `ui://acme/app.html`, and every card tool points at it with `_meta.ui.resourceUri`. Hosts fetch and cache it.
 
 One HTML file serves every card. It switches on the view's `kind` (`packages/ui/src/cards/index.ts`). A view carries

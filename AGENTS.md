@@ -13,6 +13,10 @@ If someone gives you this repo and says “set this up for us”, start here. Cl
 7. Leave incomplete handlers at `publish: false`. Explain missing integration details, never substitute a sample in a live response. Once reviewed, enable only approved tools and run `pnpm diagnose --team` with the target settings. Follow [deployment](docs/deploy.md) and [client setup](docs/connect.md) for a pilot. Do not provision infrastructure, grant access, deploy or distribute material without authorization.
 8. Hand back the working files, what uses fixtures versus the business service, the permission matrix, checks run, first question with expected answer, deploy and rollback instructions, and `pnpm company team https://your-host/mcp` to generate the employee handout.
 
+## Building MCP Apps
+
+For tool, resource, view or host changes, start with the [MCP Apps reference](docs/mcp-apps/README.md). Use the [stable spec](docs/mcp-apps/upstream/specification/2026-01-26/apps.mdx) for protocol requirements and the [v2 quickstart](docs/mcp-apps/upstream/docs/quickstart.md) for SDK usage. Check the installed types and target host capabilities. Treat the upstream examples as reference material. Keep the starter’s permissions, confirmation flow and test coverage when adapting them.
+
 ## Invariants
 
 - The registry in `packages/core/src/catalog.ts` drives the CLI and MCP. Run `pnpm company sync` after manual file additions or removals. Keep helper modules outside `tools/`. Never put service credentials or network calls at module scope.

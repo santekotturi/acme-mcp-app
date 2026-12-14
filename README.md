@@ -33,6 +33,7 @@ Edit [the company folder](packages/core/src/company/) to map your existing API, 
 
 | What you want | Start here |
 |---|---|
+| Build to the MCP Apps spec | [Official guides, stable spec, schema and SDK reference](docs/mcp-apps/README.md) |
 | Add a report, lookup or action | [Connect business logic](docs/customize.md) · `pnpm company help` |
 | Design a different interaction | [Custom cards](docs/adding-a-card.md) |
 | Run a signed-in team pilot | [Deployment](docs/deploy.md) · [Authentication](docs/auth.md) · `pnpm diagnose --team` |
